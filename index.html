@@ -428,11 +428,28 @@ const call=(fn,...a)=>new Promise((res,rej)=>{
 
 let S={wines:[],tastings:[],bottles:[]};
 let outbox=ls.get(OUT)||[];
+/* offline saves and the offline copy of the cellar live in IndexedDB, which holds hundreds of MB
+   (localStorage only holds about 5 MB, a dozen photos). Falls back to localStorage if it is missing. */
+const DB={p:null,
+  open(){return this.p||(this.p=new Promise((res,rej)=>{try{const r=indexedDB.open('smith-cellar',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))},
+  async get(k){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+  async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>rej(t.error)})}};
+function saveOutbox(){
+  DB.set(OUT,outbox).then(()=>{try{localStorage.removeItem(OUT)}catch(e){}}).catch(()=>{
+    if(!ls.set(OUT,outbox)) ls.set(OUT,outbox.map(b=>b.map(o=>Object.assign({},o,{photo:null}))))});
+}
+const saveCache=d=>DB.set(CACHE,d).then(()=>{try{localStorage.removeItem(CACHE)}catch(e){}}).catch(()=>ls.set(CACHE,d));
+const readCache=()=>DB.get(CACHE).then(c=>c||ls.get(CACHE)).catch(()=>ls.get(CACHE));
+async function loadOutbox(){
+  try{const saved=await DB.get(OUT);if(Array.isArray(saved)&&saved.length)outbox=saved.concat(outbox.filter(b=>!saved.some(s=>JSON.stringify(s)===JSON.stringify(b))))}catch(e){}
+  if(outbox.length)saveOutbox();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
 const applyOps=ops=>{for(const o of ops){const a=S[o.kind];const id=o.id||o.rec.id;const i=a.findIndex(x=>x.id===id);if(o.del){if(i>=0)a.splice(i,1)}else if(i>=0)a[i]=o.rec;else a.push(o.rec)}};
 function commit(ops){
   applyOps(ops);render();
   if(!GAS){Local.batch(ops);return}
-  outbox.push(ops);if(!ls.set(OUT,outbox)){ /* photos too big to keep offline: drop them from the saved copy only */ ls.set(OUT,outbox.map(b=>b.map(o=>Object.assign({},o,{photo:null}))))}
+  outbox.push(ops);saveOutbox();
   flush();
 }
 let flushing=false;
@@ -441,9 +458,11 @@ async function flush(){
   while(outbox.length){
     try{
       const res=await call('batch',outbox[0]);
-      (res||[]).forEach(r=>{if(r&&r.photoUrl){const x=S[r.kind].find(y=>y.id===r.id);if(x)x.photoUrl=r.photoUrl}});
-      outbox.shift();ls.set(OUT,outbox);
-    }catch(e){flushing=false;if(e&&e.code==='passcode'){lock('That passcode no longer works. Enter the new one.');return}sync('Offline, will retry');setTimeout(flush,15000);return}
+      (res||[]).forEach(r=>{if(r&&r.photoUrl){const x=S[r.kind].find(y=>y.id===r.id);if(x)x.photoUrl=r.photoUrl;
+        // later queued saves of the same record must not blank the photo link
+        outbox.slice(1).forEach(b=>b.forEach(o=>{if(o.kind===r.kind&&o.rec&&o.rec.id===r.id&&!o.rec.photoUrl)o.rec.photoUrl=r.photoUrl}))}});
+      outbox.shift();saveOutbox();
+    }catch(e){flushing=false;if(e&&e.code==='passcode'){lock('That passcode no longer works. Enter the new one.');return}sync(`Offline: ${outbox.length} waiting to save`);setTimeout(flush,15000);return}
   }
   flushing=false;sync('Saved',1800);
 }
@@ -1037,7 +1056,7 @@ function lock(msg){
   const w=welcomeEl(),f=$('#unlock');w.classList.remove('splash','out');w.onclick=null;w.hidden=false;f.hidden=false;
   f.querySelector('.err').textContent=msg||'';const i=$('#pass');i.value='';setTimeout(()=>i.focus(),50);
   f.onsubmit=e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;b.textContent='Opening…';passcode=i.value.trim();
-    call('load').then(d=>{ls.set(PASS,passcode);S=d;ls.set(CACHE,d);outbox.forEach(applyOps);render();flush();f.hidden=true;w.classList.add('out');setTimeout(()=>{w.hidden=true;w.classList.remove('out')},450)})
+    call('load').then(d=>{ls.set(PASS,passcode);S=d;saveCache(d);outbox.forEach(applyOps);render();flush();f.hidden=true;w.classList.add('out');setTimeout(()=>{w.hidden=true;w.classList.remove('out')},450)})
       .catch(err=>{f.querySelector('.err').textContent=err&&err.code?err.message:'Couldn’t reach your cellar. Check your connection and try again.';passcode=''})
       .finally(()=>{b.disabled=false;b.textContent='Open my cellar'})};
 }
@@ -1054,14 +1073,14 @@ $('#top .logo').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){
 /* ---------- start ---------- */
 render();
 function start(){
-  return call('load').then(d=>{S=d;if(REMOTE)ls.set(CACHE,d);if(GAS)outbox.forEach(applyOps);render();if(GAS)flush()}).catch(err=>{
+  return call('load').then(d=>{S=d;if(REMOTE)saveCache(d);if(GAS)outbox.forEach(applyOps);render();if(GAS)flush()}).catch(async err=>{
     if(err&&(err.code==='passcode'||err.code==='setup')){lock(err.message);return}
-    const c=REMOTE&&ls.get(CACHE);
-    if(c){S=c;outbox.forEach(applyOps);render();sync('Offline: showing your saved copy',4000);return}
+    const c=REMOTE&&await readCache();
+    if(c){S=c;outbox.forEach(applyOps);render();sync(outbox.length?`Offline: ${outbox.length} waiting to save`:'Offline: showing your saved copy',4000);setTimeout(flush,15000);return}
     sync('Couldn’t load');toast('Couldn’t load your wines: '+(err&&err.message||err))});
 }
 splash();
-if(REMOTE&&!passcode)lock();else start();
+loadOutbox().finally(()=>{if(REMOTE&&!passcode)lock();else start()});
 if('serviceWorker'in navigator&&window.SMITH_SW)navigator.serviceWorker.register(window.SMITH_SW).catch(()=>{});
 }
 </script>
