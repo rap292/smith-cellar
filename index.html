@@ -474,8 +474,8 @@ function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectUR
 function draw(img,w,h,sx,sy,sw,sh){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,sx,sy,sw,sh,0,0,w,h);return c}
 async function readPhoto(file){
   const img=await loadImg(file);const W=img.naturalWidth,H=img.naturalHeight;
-  const k=Math.min(1,1600/Math.max(W,H));
-  const full=draw(img,Math.round(W*k),Math.round(H*k),0,0,W,H).toDataURL('image/jpeg',.82);
+  const k=Math.min(1,1200/Math.max(W,H));   // saved copy: 1200px on the long edge, about 150-250 KB
+  const full=draw(img,Math.round(W*k),Math.round(H*k),0,0,W,H).toDataURL('image/jpeg',.72);
   const s=Math.min(W,H);const thumb=draw(img,220,220,(W-s)/2,(H-s)/2,s,s).toDataURL('image/jpeg',.62);
   const cw=W*.6,ch=H*.6;const c=draw(img,9,8,(W-cw)/2,(H-ch)/2,cw,ch);const p=c.getContext('2d').getImageData(0,0,9,8).data;
   let bits='';for(let y=0;y<8;y++)for(let x=0;x<8;x++){const g=i=>p[i]*.3+p[i+1]*.59+p[i+2]*.11;const i=(y*9+x)*4;bits+=g(i)>g(i+4)?'1':'0'}
