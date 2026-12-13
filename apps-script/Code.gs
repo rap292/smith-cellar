@@ -26,7 +26,7 @@ function doGet() {
  * Deploy as a web app with "Execute as: Me" and "Who has access: Anyone".
  * Only requests carrying the passcode in Script property APP_PASSCODE get in.
  */
-var API_ = { load: load, batch: batch, readLabel: readLabel, wineFacts: wineFacts, aiSearch: aiSearch };
+var API_ = { load: load, batch: batch, readLabel: readLabel, wineFacts: wineFacts, aiSearch: aiSearch, photo: photo };
 
 function doPost(e) {
   var out;
@@ -93,6 +93,18 @@ function folder_() {
   var f = DriveApp.createFolder('The Smith Cellar photos');
   props.setProperty('photoFolder', f.getId());
   return f;
+}
+
+/** The full-size photo for the wine page, as a data URL. Only photos in the app's own folder. */
+function photo(url) {
+  var m = String(url).match(/[-\w]{25,}/);
+  if (!m) return '';
+  var file = DriveApp.getFileById(m[0]);
+  var folderId = folder_().getId(), parents = file.getParents(), ok = false;
+  while (parents.hasNext()) if (parents.next().getId() === folderId) ok = true;
+  if (!ok) return '';
+  var blob = file.getBlob();
+  return 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(blob.getBytes());
 }
 
 function savePhoto_(dataUrl, name) {
