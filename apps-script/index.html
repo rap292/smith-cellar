@@ -288,6 +288,8 @@ input[type=range]{accent-color:var(--tealbtn)}
 #welcome .wlogo{border-radius:22%;box-shadow:0 0 0 2px rgba(227,178,60,.55)}
 #welcome h2{font-family:Fraunces,Georgia,serif;font-size:36px;margin:0;color:#fff}
 #welcome .ded{font-family:Fraunces,Georgia,serif;font-style:italic;color:#e3b23c;font-size:18px;margin:10px 0 0;animation:fade 1s .35s both}
+#welcome .sig{margin:8px 0 0;font-size:13px;color:#f6d9a0;opacity:.85;animation:fade 1s .6s both}
+.about .sig{margin:-10px 0 16px;font-size:13px;color:var(--sub,#7a6a66)}
 #unlock{margin-top:30px;display:grid;gap:10px;text-align:left}
 #unlock label{font-weight:600;font-size:14px;color:#f6d9a0}
 #unlock input{font:inherit;font-size:18px;padding:14px 16px;border-radius:14px;border:1.5px solid rgba(227,178,60,.6);background:rgba(255,255,255,.1);color:#fff}
@@ -340,6 +342,7 @@ input[type=range]{accent-color:var(--tealbtn)}
   <div class="wlogo" aria-hidden="true"></div>
   <h2>The Smith Cellar</h2>
   <p class="ded"></p>
+  <p class="sig"></p>
   <form id="unlock" hidden><label for="pass">Cellar passcode</label><input id="pass" type="password" autocomplete="current-password" enterkeyhint="go" required><p class="err" role="alert"></p><button class="btn" type="submit">Open my cellar</button></form>
 </div></div>
 
@@ -1133,7 +1136,8 @@ function saveSheet(){
 
 /* ---------- welcome, passcode and about ---------- */
 const DEDICATION=window.SMITH_DEDICATION||'For Brett, to remember the wines and the moments';
-function welcomeEl(){const w=$('#welcome');if(!w.dataset.ready){w.querySelector('.wlogo').innerHTML=$('#top .logo').innerHTML.replace(/id="lgt"/,'id="lgt2"').replace(/url\(#lgt\)/,'url(#lgt2)');w.querySelector('.ded').textContent=DEDICATION;w.dataset.ready=1}return w}
+const SIGNATURE=window.SMITH_SIGNATURE||'Designed with care by Racquelle';
+function welcomeEl(){const w=$('#welcome');if(!w.dataset.ready){w.querySelector('.wlogo').innerHTML=$('#top .logo').innerHTML.replace(/id="lgt"/,'id="lgt2"').replace(/url\(#lgt\)/,'url(#lgt2)');w.querySelector('.ded').textContent=DEDICATION;w.querySelector('.sig').textContent=SIGNATURE;w.dataset.ready=1}return w}
 function splash(){
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   let seen=false;try{seen=sessionStorage.getItem('smith-splash')}catch(e){}
@@ -1152,7 +1156,7 @@ function lock(msg){
 }
 function about(){
   openSheet(bar('About')+`<div class="body about"><div class="alogo" aria-hidden="true">${$('#top .logo').innerHTML.replace(/id="lgt"/,'id="lgt3"').replace(/url\(#lgt\)/,'url(#lgt3)')}</div>
-  <h3>The Smith Cellar</h3><p class="ded">${esc(DEDICATION)}</p>
+  <h3>The Smith Cellar</h3><p class="ded">${esc(DEDICATION)}</p><p class="sig">${esc(SIGNATURE)}</p>
   <p>A home for every bottle you’ve bought, opened and enjoyed.</p>
   ${GAS&&S.sheetUrl?`<p>Everything you log is saved in your own <a href="${esc(S.sheetUrl)}" target="_blank" rel="noopener">Google Sheet</a>, with full-size photos in your Google Drive.</p>`:''}
   ${REMOTE?`<p><button class="link" data-act="forget">Sign this phone out</button></p>`:''}</div>`);
