@@ -26,7 +26,7 @@ function doGet() {
  * Deploy as a web app with "Execute as: Me" and "Who has access: Anyone".
  * Only requests carrying the passcode in Script property APP_PASSCODE get in.
  */
-var API_ = { load: load, batch: batch, readLabel: readLabel, wineFacts: wineFacts, aiSearch: aiSearch, photo: photo };
+var API_ = { load: load, batch: batch, readLabel: readLabel, readSheet: readSheet, wineFacts: wineFacts, aiSearch: aiSearch, photo: photo };
 
 function doPost(e) {
   var out;
@@ -209,6 +209,49 @@ function readLabel(dataUrl) {
     { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } },
     { type: 'text', text: LABEL_PROMPT }
   ], LABEL_SCHEMA, 'low');
+}
+
+var SHEET_PROMPT = 'This is a photo of a wine tasting score sheet from a sit-down tasting. The wines are printed on it, and the taster has written ' +
+  'notes and scores on it by hand. Return one entry per wine on the sheet, in the order printed, as JSON. ' +
+  'event: the name of the tasting, winery or venue if printed, else "". date: the tasting date as YYYY-MM-DD if printed or written, else "". ' +
+  'For each wine: name, producer, vintage (4-digit year, "NV", or ""), type (red, white, rose, sparkling, orange or dessert; your best guess), ' +
+  'varietal, region, country, taken from the printed text; fill varietal, region and country from well-known facts about the wine when the sheet implies them. ' +
+  'score: the handwritten score converted to a scale of 0 to 10 with at most one decimal, as text (a score out of 20 is halved, out of 100 is divided by 10, ' +
+  'out of 5 is doubled); "" if there is none. scoreNote: the score exactly as written with its scale, if it was not out of 10, else "". ' +
+  'look: what he wrote about colour or appearance. aromas: the smells he wrote, as short words or phrases. palate: what he wrote about taste, body, ' +
+  'tannin, acidity or finish, as short phrases. notes: any other handwritten comments, word for word, with spelling fixed only where it is obvious. ' +
+  'Use only what is written for that wine; leave a field "" or [] when nothing is there. Never invent notes or scores. ' +
+  'If a word is unreadable, give your best reading followed by (?).';
+
+var SHEET_SCHEMA = {
+  type: 'object',
+  properties: {
+    event: { type: 'string' }, date: { type: 'string' },
+    wines: { type: 'array', items: {
+      type: 'object',
+      properties: {
+        name: { type: 'string' }, producer: { type: 'string' }, vintage: { type: 'string' },
+        type: { type: 'string', enum: ['red', 'white', 'rose', 'sparkling', 'orange', 'dessert'] },
+        varietal: { type: 'string' }, region: { type: 'string' }, country: { type: 'string' },
+        score: { type: 'string' }, scoreNote: { type: 'string' }, look: { type: 'string' },
+        aromas: { type: 'array', items: { type: 'string' } }, palate: { type: 'array', items: { type: 'string' } },
+        notes: { type: 'string' }
+      },
+      required: ['name', 'producer', 'vintage', 'type', 'varietal', 'region', 'country', 'score', 'scoreNote', 'look', 'aromas', 'palate', 'notes'],
+      additionalProperties: false } }
+  },
+  required: ['event', 'date', 'wines'],
+  additionalProperties: false
+};
+
+/** Reads a photographed tasting sheet: the printed wines plus the handwritten notes and scores. */
+function readSheet(dataUrl) {
+  var m = String(dataUrl).match(/^data:(image\/[a-z]+);base64,(.+)$/);
+  if (!m) return { error: 'bad_image' };
+  return callClaude_([
+    { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } },
+    { type: 'text', text: SHEET_PROMPT }
+  ], SHEET_SCHEMA, 'low');
 }
 
 var FACTS_SCHEMA = {

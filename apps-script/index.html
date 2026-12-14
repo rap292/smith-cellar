@@ -298,6 +298,19 @@ input[type=range]{accent-color:var(--tealbtn)}
 .made{text-align:center;margin:28px 0 8px}.made .link{font-family:Fraunces,Georgia,serif;font-style:italic;color:var(--gold-ink);font-size:15px}
 .about{text-align:center}.about .alogo{width:96px;height:96px;margin:4px auto 12px}.about .alogo svg{width:100%;height:100%}
 .about h3{font-family:Fraunces,Georgia,serif;font-size:26px;margin:0}.about .ded{font-family:Fraunces,Georgia,serif;font-style:italic;color:var(--gold-ink);margin:6px 0 16px}
+.jhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:26px 0 12px}.jhead h2.sec{margin:0}
+#sheetcam{display:none}
+.shpic{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:16px;margin-bottom:14px}
+.reading{text-align:center;padding:10px 0 4px;color:var(--teal);font-weight:600}
+.sw{border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px;background:var(--card)}
+.sw.off{opacity:.5}
+.sw .swh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sw .swh input{width:22px;height:22px;accent-color:var(--tealbtn);flex:none}
+.sw .swh b{font-family:Fraunces,Georgia,serif;font-size:19px;line-height:1.2}
+.sw .been{display:inline-block;margin:0 0 10px;padding:5px 10px;border-radius:99px;background:var(--gold-bg);color:var(--gold-ink);font-size:13px;font-weight:600}
+.sw details{margin-bottom:12px}.sw summary{cursor:pointer;color:var(--teal);font-weight:600;padding:6px 0}
+.sw .f{margin-bottom:12px}
+.sw .three{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -319,6 +332,7 @@ input[type=range]{accent-color:var(--tealbtn)}
 </div></nav>
 <input id="cam" type="file" accept="image/*" capture="environment">
 <input id="cam2" type="file" accept="image/*">
+<input id="sheetcam" type="file" accept="image/*">
 
 <div id="sheet" hidden><div id="panel" role="dialog" aria-modal="true"></div></div>
 <div id="toast" hidden></div>
@@ -675,9 +689,9 @@ function emptyState(h,p){return`<div class="empty"><h3>${h}</h3><p>${p}</p><butt
 
 function journal(){
   const ts=S.tastings.filter(t=>{const w=wine(t.wineId);return w&&(hit(w)||norm(t.place+' '+t.nose+' '+t.notes).includes(norm(query)))}).sort(byDate);
-  if(!S.tastings.length)return emptyState('Your journal is empty','Snap a label at your next tasting, jot down what you smell and taste, and give it a score.');
+  if(!S.tastings.length)return emptyState('Your journal is empty','Snap a label at your next tasting, jot down what you smell and taste, and give it a score.')+'<p style="text-align:center"><button class="btn sm ghost" data-act="sheetscan">Scan a tasting sheet</button></p>';
   if(!ts.length)return`<p class="empty">Nothing matches “${esc(query)}”.</p>`;
-  return`<h2 class="sec">Recent tastings</h2><div class="list">${ts.map(t=>{const w=wine(t.wineId);return`<button class="item" data-wine="${esc(w.id)}"><span class="pic">${pic(w,t)}</span><span><h3>${esc(w.name)}</h3><span class="sub">${esc(label(w))}</span><span class="sub">${esc([fmt(t.date),t.place].filter(Boolean).join(' · '))}</span>${split(t.nose).length?`<span class="tags">${split(t.nose).slice(0,3).map(a=>`<span class="tag">${esc(a)}</span>`).join('')}</span>`:''}</span><span class="score" style="color:${num(t.score)>=9?'var(--gold-ink)':num(t.score)>=7?'var(--wine)':'var(--teal)'}">${one(num(t.score))}<small>/10</small></span></button>`}).join('')}</div>`;
+  return`<div class="jhead"><h2 class="sec">Recent tastings</h2><button class="btn sm ghost" data-act="sheetscan">Scan a tasting sheet</button></div><div class="list">${ts.map(t=>{const w=wine(t.wineId);return`<button class="item" data-wine="${esc(w.id)}"><span class="pic">${pic(w,t)}</span><span><h3>${esc(w.name)}</h3><span class="sub">${esc(label(w))}</span><span class="sub">${esc([fmt(t.date),t.place].filter(Boolean).join(' · '))}</span>${split(t.nose).length?`<span class="tags">${split(t.nose).slice(0,3).map(a=>`<span class="tag">${esc(a)}</span>`).join('')}</span>`:''}</span><span class="score" style="color:${num(t.score)>=9?'var(--gold-ink)':num(t.score)>=7?'var(--wine)':'var(--teal)'}">${one(num(t.score))}<small>/10</small></span></button>`}).join('')}</div>`;
 }
 function cellar(){
   const seg=`<div class="seg"><button data-seg="now" class="${cellarSeg==='now'?'on':''}">In the cellar</button><button data-seg="past" class="${cellarSeg==='past'?'on':''}">History</button></div>`;
@@ -978,6 +992,9 @@ document.addEventListener('click',e=>{
     case'about':about();break;
     case'forget':ls.set(PASS,'');passcode='';closeSheet();lock();break;
     case'snap':$('#cam').click();break;
+    case'sheetscan':$('#sheetcam').click();break;
+    case'sheetretry':scanSheet();break;
+    case'sheetsave':saveSheet();break;
     case'manual':startForm();break;
     case'save':save();break;
     case'unlink':F.wineId=null;F.cands=[];F.mode=F.mode==='open'?'taste':F.mode;drawForm();break;
@@ -1025,6 +1042,7 @@ document.addEventListener('focusout',e=>{if(e.target.id==='sbig'&&F)setScore(F.t
 function addAroma(){const i=$('#ownaroma');if(!i||!F)return;const v=i.value.trim().replace(/,/g,' ');if(!v)return i.focus();const x=v[0].toUpperCase()+v.slice(1);if(!F.t.nose.some(n=>norm(n)===norm(x)))F.t.nose.push(x);redrawNose();const n=$('#ownaroma');n&&n.focus()}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ownaroma'){e.preventDefault();addAroma()}});
 document.addEventListener('toggle',e=>{if(F&&e.target.id==='winebox')F.wineOpen=e.target.open},true);
+$('#sheetcam').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)startSheet(f)});
 $('#cam').addEventListener('change',onPhoto);$('#cam2').addEventListener('change',onPhoto);
 
 /* ---------- sample data for the preview ---------- */
@@ -1036,6 +1054,81 @@ function seed(){
   const B=[['w1',3,'2025-10-10',68,'Rack A'],['w1',1,'2025-10-10',68,'Rack A','2026-10-18'],['w3',2,'2026-03-08',72,'Rack A'],['w5',3,'2025-12-20',45,'Fridge'],['w5',1,'2025-12-20',45,'Fridge','2026-01-01'],['w6',6,'2026-04-25',28,'Rack B'],['w8',2,'2026-07-01',19,'Fridge','2026-08-30'],['w10',1,'2024-06-01',55,'Rack C'],['w12',2,'2026-02-01',39,'Rack B'],['w12',1,'2026-02-01',39,'Rack B','2026-02-14']];
   const bottles=[];let k=0;B.forEach(([wineId,n,bought,price,spot,opened])=>{for(let i=0;i<n;i++)bottles.push({id:'b'+k++,wineId,wine:'',bought,price,from:'',spot,status:opened?'opened':'cellar',opened:opened||'',tastingId:'',created:k})});
   return{wines,tastings,bottles,sample:true};
+}
+
+/* ---------- tasting sheet: one photo of a score card → one journal entry per wine ---------- */
+const SHEET_Q='This is a photo of a wine tasting score sheet from a sit-down tasting. The wines are printed on it and the taster has written notes and scores by hand. Return one entry per wine, in printed order. Reply with only a JSON object: {"event":"tasting or venue name or empty","date":"YYYY-MM-DD or empty","wines":[{"name","producer","vintage","type" (red, white, rose, sparkling, orange or dessert),"varietal","region","country","score" (handwritten score converted to 0-10 with one decimal, as text, or empty),"scoreNote" (the score as written if not out of 10),"look","aromas" (array of short words),"palate" (array of short phrases),"notes" (other handwritten comments word for word)}]}. Use only what is written for each wine; never invent notes or scores. Unreadable words: best reading followed by (?).';
+let SH=null;
+async function readTastingSheet(dataUrl){
+  if(GAS)return Promise.race([call('readSheet',dataUrl),wait(120000,{error:'It took too long. Check your connection and try again.'})]);
+  const s=await getSampler();
+  if(!s)return{error:'Reading isn’t switched on for this preview. Reload the page and allow it when asked.'};
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),120000);
+  try{let v;try{v=await s.json(SHEET_Q,{images:[toBlob(dataUrl)],signal:ctl.signal})}
+    catch(e){if(e&&(e.code==='not_granted'||e.code==='rate_limited'||ctl.signal.aborted))throw e;const r=await s(SHEET_Q,{images:[toBlob(dataUrl)],signal:ctl.signal});v=parseJSON(r&&r.text)}
+    return v&&typeof v==='object'?v:{error:'Nothing came back. Try again.'}}
+  catch(e){if(ctl.signal.aborted)return{error:'It took too long. Try again.'};if(e&&e.code==='not_granted')return{error:'Reading needs your permission. Tap Try again and choose Allow.'};return{error:'Something went wrong ('+String(e&&(e.message||e.code)||e).slice(0,120)+').'}}
+  finally{clearTimeout(t)}
+}
+async function startSheet(file){
+  let img;try{img=await loadImg(file)}catch(e){return toast('That photo couldn’t be opened. Try another.')}
+  const W=img.naturalWidth,H=img.naturalHeight,k=Math.min(1,1600/Math.max(W,H));
+  SH={photo:draw(img,Math.round(W*k),Math.round(H*k),0,0,W,H).toDataURL('image/jpeg',.85),wines:[]};
+  scanSheet();
+}
+async function scanSheet(){
+  if(!SH)return;
+  openSheet(bar('Tasting sheet')+`<div class="body"><img class="shpic" src="${SH.photo}" alt="Your tasting sheet"><p class="reading">Reading your notes and scores… this can take up to a minute.</p></div>`);
+  const r=await readTastingSheet(SH.photo);
+  if(!SH||sheetEl.hidden)return;
+  const ws=r&&Array.isArray(r.wines)?r.wines.filter(w=>w&&String(w.name||w.producer||'').trim()):[];
+  if(!ws.length){
+    const why=r&&r.error?(ERR[r.error]||r.error):'I couldn’t find any wines on that sheet. Try a straighter, brighter photo with the whole sheet in view.';
+    openSheet(bar('Tasting sheet')+`<div class="body"><img class="shpic" src="${SH.photo}" alt=""><p>${esc(why)}</p></div><div class="foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="sheetretry">Try again</button></div>`);return}
+  SH.event=String(r.event||'');SH.date=/^\d{4}-\d\d-\d\d$/.test(r.date||'')?r.date:today();
+  SH.wines=ws.map(w=>{const x={};['name','producer','vintage','varietal','region','country','look','notes','scoreNote'].forEach(k=>x[k]=String(w[k]||'').trim());
+    x.type=TYPES[w.type]?w.type:'red';const sc=num(String(w.score||'').replace(',','.'));x.score=sc==null?'':Math.round(Math.min(10,Math.max(0,sc))*10)/10;
+    x.aromas=(Array.isArray(w.aromas)?w.aromas:[]).map(String).filter(Boolean);x.palate=(Array.isArray(w.palate)?w.palate:[]).map(String).filter(Boolean);
+    const m=textMatches(x.name,x.producer).find(c=>!x.vintage||!c.vintage||String(c.vintage)===x.vintage);x.match=m?m.id:'';return x});
+  drawSheetReview();
+}
+function drawSheetReview(){
+  const n=SH.wines.length;
+  const card=(w,i)=>{const m=w.match&&wine(w.match),lt=m?tastingsOf(m.id).filter(t=>num(t.score)!=null).sort(byDate)[0]:null;const f=(k,l,v,o='')=>`<div class="f"><label for="s${i}-${k}">${l}</label><input id="s${i}-${k}" data-s="${i}" data-k="${k}" value="${esc(v)}" autocomplete="off" ${o}></div>`;
+    return`<div class="sw" id="sw${i}"><div class="swh"><input type="checkbox" checked data-s="${i}" data-k="on" aria-label="Add ${esc(w.name)}"><b>${esc([w.name,w.vintage].filter(Boolean).join(' ')||'Wine '+(i+1))}</b></div>
+    ${m?`<p class="been">You’ve had this before${lt?` · last ${one(num(lt.score))}`:''}</p>`:''}
+    <details><summary>Wine details${w.producer?': '+esc(w.producer):''}</summary>
+      <div class="two">${f('name','Wine',w.name)}${f('producer','Producer',w.producer)}</div>
+      <div class="two">${f('vintage','Vintage',w.vintage,'inputmode="numeric"')}${f('varietal','Grape',w.varietal)}</div>
+      <div class="two">${f('region','Region',w.region)}${f('country','Country',w.country)}</div>
+      <div class="f"><label for="s${i}-type">Style</label><select id="s${i}-type" data-s="${i}" data-k="type">${Object.entries(TYPES).map(([k,[l]])=>`<option value="${k}" ${k===w.type?'selected':''}>${l}</option>`).join('')}</select></div>
+      ${m?`<div class="f"><label for="s${i}-match">Add to</label><select id="s${i}-match" data-s="${i}" data-k="match"><option value="${esc(m.id)}" selected>${esc(label(m)||m.name)} (already in your journal)</option><option value="">A new wine</option></select></div>`:''}
+    </details>
+    ${f('score','Score /10',w.score,'inputmode="decimal" placeholder="e.g. 7.3"')}${w.scoreNote?`<p class="note" style="margin:-6px 0 12px">Written as ${esc(w.scoreNote)}</p>`:''}
+    ${f('look','Look',w.look)}${f('aromas','Aromas',w.aromas.join(', '))}${f('palate','Palate',w.palate.join(', '))}
+    <div class="f"><label for="s${i}-notes">Thoughts</label><textarea id="s${i}-notes" data-s="${i}" data-k="notes">${esc(w.notes)}</textarea></div></div>`};
+  openSheet(bar('From your tasting sheet')+`<div class="body"><img class="shpic" src="${SH.photo}" alt="Your tasting sheet">
+    <p class="note" style="margin-top:0">Found ${n} wine${n===1?'':'s'}. Check the details and fix anything the handwriting got wrong, then save.</p>
+    <div class="two">${`<div class="f"><label for="sh-date">Date</label><input id="sh-date" type="date" value="${esc(SH.date)}"></div><div class="f"><label for="sh-place">Where</label><input id="sh-place" value="${esc(SH.event)}" placeholder="Winery or event"></div>`}</div>
+    ${SH.wines.map(card).join('')}</div>
+    <div class="foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="sheetsave" id="shsave">Save ${n} tasting${n===1?'':'s'}</button></div>`);
+  panel.querySelectorAll('[data-k="on"]').forEach(c=>c.addEventListener('change',()=>{$('#sw'+c.dataset.s).classList.toggle('off',!c.checked);const k=panel.querySelectorAll('[data-k="on"]:checked').length;const b=$('#shsave');b.textContent=`Save ${k} tasting${k===1?'':'s'}`;b.disabled=!k}));
+}
+function saveSheet(){
+  if(!SH)return;
+  const val=(i,k)=>{const e=panel.querySelector(`[data-s="${i}"][data-k="${k}"]`);return e?(e.type==='checkbox'?e.checked:e.value.trim()):''};
+  const date=$('#sh-date').value||today(),place=$('#sh-place').value.trim(),now=Date.now(),ops=[];let n=0,first=true;
+  SH.wines.forEach((w0,i)=>{
+    if(!val(i,'on'))return;
+    const name=val(i,'name')||w0.name;if(!name)return;
+    let w=w0.match&&val(i,'match')!==''?wine(val(i,'match')||w0.match):null;
+    if(!w){w=Object.assign(blankWine(),{id:uid('w'),name,producer:val(i,'producer'),vintage:val(i,'vintage'),type:val(i,'type')||'red',varietal:val(i,'varietal'),region:val(i,'region'),country:val(i,'country'),created:now+i,wishlist:false});ops.push({kind:'wines',rec:w})}
+    const sc=num(val(i,'score').replace(',','.'));
+    const rec={id:uid('t'),wineId:w.id,wine:w.name+(w.vintage?' '+w.vintage:''),date,place,score:sc==null?'':Math.round(Math.min(10,Math.max(0,sc))*10)/10,look:val(i,'look'),nose:split(val(i,'aromas')).join(', '),noseNote:'',palate:split(val(i,'palate')).join(', '),palateNote:'',notes:val(i,'notes'),created:now+100+i};
+    ops.push({kind:'tastings',rec,photo:first?SH.photo:null});first=false;n++;
+  });
+  if(!n)return toast('Tick at least one wine to save.');
+  commit(ops);SH=null;closeSheet();tab='journal';render();toast(`${n} tasting${n===1?'':'s'} added to your journal.`);
 }
 
 /* ---------- welcome, passcode and about ---------- */
