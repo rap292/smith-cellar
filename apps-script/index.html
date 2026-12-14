@@ -1153,7 +1153,7 @@ function lock(msg){
 function about(){
   openSheet(bar('About')+`<div class="body about"><div class="alogo" aria-hidden="true">${$('#top .logo').innerHTML.replace(/id="lgt"/,'id="lgt3"').replace(/url\(#lgt\)/,'url(#lgt3)')}</div>
   <h3>The Smith Cellar</h3><p class="ded">${esc(DEDICATION)}</p>
-  <p>A home for every bottle you’ve bought, opened and loved.</p>
+  <p>A home for every bottle you’ve bought, opened and enjoyed.</p>
   ${GAS&&S.sheetUrl?`<p>Everything you log is saved in your own <a href="${esc(S.sheetUrl)}" target="_blank" rel="noopener">Google Sheet</a>, with full-size photos in your Google Drive.</p>`:''}
   ${REMOTE?`<p><button class="link" data-act="forget">Sign this phone out</button></p>`:''}</div>`);
 }
