@@ -1132,7 +1132,7 @@ function saveSheet(){
 }
 
 /* ---------- welcome, passcode and about ---------- */
-const DEDICATION=window.SMITH_DEDICATION||'Made for Brett, with love from Racquelle';
+const DEDICATION=window.SMITH_DEDICATION||'Made for Brett, by Racquelle';
 function welcomeEl(){const w=$('#welcome');if(!w.dataset.ready){w.querySelector('.wlogo').innerHTML=$('#top .logo').innerHTML.replace(/id="lgt"/,'id="lgt2"').replace(/url\(#lgt\)/,'url(#lgt2)');w.querySelector('.ded').textContent=DEDICATION;w.dataset.ready=1}return w}
 function splash(){
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
