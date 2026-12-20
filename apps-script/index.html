@@ -317,6 +317,18 @@ input[type=range]{accent-color:var(--tealbtn)}
 .sw .f{margin-bottom:12px}
 .sw .three{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.fbtn{position:relative;flex:none;border:0;background:none;color:var(--on);width:40px;height:40px;margin-right:-8px;display:grid;place-items:center;border-radius:10px}
+.fbtn svg{width:20px;height:20px;opacity:.85}
+.fbtn[aria-expanded="true"]{background:rgba(255,255,255,.16)}
+.fbtn b{position:absolute;top:3px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#e3b23c;color:#3d0a1b;font-size:11px;line-height:17px;font-weight:800}
+.fpanel{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px 14px 10px;margin:0 0 16px}
+.fpanel h4{margin:12px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.fpanel h4:first-child{margin-top:0}
+.fpanel .chip{min-height:36px;padding:7px 12px}
+.fpanel .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.ffoot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+.factive{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}
+.factive .chip{min-height:34px;padding:6px 11px;background:var(--btn);border-color:var(--btn);color:#fff}
 </style>
 </head>
 <body>
@@ -324,7 +336,7 @@ input[type=range]{accent-color:var(--tealbtn)}
   <div class="row"><span class="logo" role="button" tabindex="0" aria-label="About The Smith Cellar" data-act="about"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><clipPath id="lgt"><rect width="512" height="512" rx="112"/></clipPath></defs><g clip-path="url(#lgt)"><rect width="512" height="512" fill="#5a1027"/><path d="M512 0v512H0z" fill="#0e6b62"/></g><g transform="translate(256 262) scale(1.18) translate(-256 -212)"><path d="M262 128c10-34 40-52 78-50-6 34-34 56-78 50z" fill="#2fa597" stroke="#e3b23c" stroke-width="6"/><path d="M256 150v-46" stroke="#e3b23c" stroke-width="10" stroke-linecap="round"/><g fill="#e3b23c"><circle cx="186" cy="196" r="34"/><circle cx="256" cy="196" r="34"/><circle cx="326" cy="196" r="34"/><circle cx="221" cy="258" r="34"/><circle cx="291" cy="258" r="34"/><circle cx="256" cy="320" r="34"/></g><g fill="#5a1027" opacity=".25"><circle cx="196" cy="186" r="10"/><circle cx="266" cy="186" r="10"/><circle cx="336" cy="186" r="10"/><circle cx="231" cy="248" r="10"/><circle cx="301" cy="248" r="10"/><circle cx="266" cy="310" r="10"/></g></g></svg></span><h1 id="title">The Smith Cellar</h1><span id="sync" class="hide"></span><button data-act="manual" style="border:0;background:rgba(255,255,255,.14);color:var(--on);border-radius:99px;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px">+ Add</button></div>
   <p id="tally">Your wines, remembered.</p>
   <div class="kinds" role="group" aria-label="Wine or spirits"><button data-kindmode="wine">Wine</button><button data-kindmode="spirit">Spirits</button></div>
-  <div class="search" id="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Try “French reds” or “goes with pizza”" autocomplete="off"></div>
+  <div class="search" id="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Try “French reds” or “goes with pizza”" autocomplete="off"><button class="fbtn" id="fbtn" data-act="filters" aria-label="Filter and sort" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><b id="fcount" hidden></b></button></div>
 </div></header>
 
 <main id="view"></main>
@@ -606,7 +618,7 @@ async function autoFill(form){
 
 /* ---------- views ---------- */
 let tab='journal',cellarSeg='now',query='';
-function setMode(m){if(m!==MODE){MODE=m==='spirit'?'spirit':'wine';try{localStorage.setItem('smith-kind',MODE)}catch(e){}view();query='';PQ=parseQuery('');$('#q').value='';Object.assign(AIS,{q:'',busy:false,res:null,err:''});render();window.scrollTo(0,0)}}
+function setMode(m){if(m!==MODE){MODE=m==='spirit'?'spirit':'wine';Object.assign(FIL,{types:[],countries:[],score:''});try{localStorage.setItem('smith-kind',MODE)}catch(e){}view();query='';PQ=parseQuery('');$('#q').value='';Object.assign(AIS,{q:'',busy:false,res:null,err:''});render();window.scrollTo(0,0)}}
 const V=$('#view');
 function render(){
   document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
@@ -615,7 +627,7 @@ function render(){
   $('#q').placeholder=isSp()?'Try “Islay whisky” or “smoky and neat”':'Try “French reds” or “goes with pizza”';
   $('#tally').textContent=`${S.wines.length} ${NOUN()}${S.wines.length===1?'':'s'} · ${S.tastings.length} tasting${S.tastings.length===1?'':'s'} · ${nC} bottle${nC===1?'':'s'} in the cellar`;
   $('#searchbox').classList.toggle('hide',tab==='stats');
-  V.innerHTML=(S.local?demoNote():'')+(tab!=='stats'?searchNote():'')+({journal,cellar,wish,stats}[tab])();
+  V.innerHTML=(S.local?demoNote():'')+filterUI()+(tab!=='stats'?searchNote():'')+({journal,cellar,wish,stats}[tab])();
 }
 function demoNote(){
   if(GAS)return'';
@@ -666,7 +678,46 @@ function parseQuery(q){
 const hayOf=w=>norm([w.name,w.producer,w.vintage,w.age,w.varietal,w.region,w.country,(TYPES[w.type]||[''])[0],profileFor(w).label,w.facts].join(' '));
 function countryOk(w,c){const wc=norm(w.country),al=COUNTRY_ALIAS[norm(c)]||[norm(c)];return al.some(a=>wc===a||wc.includes(a))}
 let PQ=parseQuery('');
-function hit(w){
+/* ---------- filters ---------- */
+const FIL={open:false,types:[],countries:[],score:'',sort:''};
+const filCount=()=>FIL.types.length+FIL.countries.length+(FIL.score?1:0)+(FIL.sort?1:0);
+const bestOf=id=>{const s=scoresOf(id);return s.length?Math.max(...s):null};
+function filt(w){
+  if(FIL.types.length&&!FIL.types.includes(w.type))return false;
+  if(FIL.countries.length&&!FIL.countries.includes(String(w.country||'').trim()||'Unknown'))return false;
+  if(FIL.score){const b=bestOf(w.id);if(FIL.score==='none'?b!=null:(b==null||b<+FIL.score))return false}
+  return true;
+}
+const SCORE_OPTS=[['7','7+'],['8','8+'],['9','9+'],['none','Not scored yet']];
+const SORT_OPTS={journal:[['','Newest'],['score','Highest score'],['name','Name A–Z']],cellar:[['',''],['score','Highest score'],['name','Name A–Z']],wish:[['','Recently added'],['score','Highest score'],['name','Name A–Z']]};
+function sortLabel(){const o=(SORT_OPTS[tab]||[]).find(x=>x[0]===FIL.sort);return o?o[1]:''}
+function filterUI(){
+  const n=filCount();$('#fcount').hidden=!n;$('#fcount').textContent=n;$('#fbtn').setAttribute('aria-expanded',FIL.open);
+  if(tab==='stats')return'';
+  const sortOpts=(SORT_OPTS[tab]||[]).map(([k,l])=>k===''&&tab==='cellar'?[k,cellarSeg==='now'?'Most bottles':'Newest']:[k,l]);
+  if(FIL.open){
+    const ct={};S.wines.forEach(w=>{const c=String(w.country||'').trim()||'Unknown';ct[c]=(ct[c]||0)+1});
+    const countries=Object.entries(ct).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(x=>x[0]);
+    const chip=(grp,v,l,on,dot)=>`<button class="chip${on?' on':''}" data-fil="${grp}" data-fv="${esc(v)}" aria-pressed="${on}">${dot?`<span class="dot" style="background:${dot}"></span>`:''}${esc(l)}</button>`;
+    return`<div class="fpanel" role="region" aria-label="Filter and sort">
+      <h4>Type</h4><div class="chips">${KIND_TYPES[MODE].map(k=>chip('types',k,TYPES[k][0],FIL.types.includes(k),TYPES[k][1])).join('')}</div>
+      ${countries.length?`<h4>Country</h4><div class="chips">${countries.map(c=>chip('countries',c,c,FIL.countries.includes(c))).join('')}</div>`:''}
+      <h4>Score</h4><div class="chips">${SCORE_OPTS.map(([k,l])=>chip('score',k,l,FIL.score===k)).join('')}</div>
+      <h4>Sort by</h4><div class="chips">${sortOpts.map(([k,l])=>chip('sort',k,l,FIL.sort===k)).join('')}</div>
+      <div class="ffoot"><button class="link" data-act="filclear"${n?'':' disabled style="opacity:.4"'}>Clear all</button><button class="btn sm" data-act="filters">Done</button></div></div>`;
+  }
+  if(!n)return'';
+  const x=(grp,v,l)=>`<button class="chip" data-filx="${grp}" data-fv="${esc(v)}" aria-label="Remove ${esc(l)}">${esc(l)} ✕</button>`;
+  return`<div class="factive">${FIL.types.map(k=>x('types',k,TYPES[k][0])).join('')}${FIL.countries.map(c=>x('countries',c,c)).join('')}${FIL.score?x('score',FIL.score,(SCORE_OPTS.find(o=>o[0]===FIL.score)||['',''])[1]):''}${FIL.sort&&sortLabel()?x('sort',FIL.sort,'Sorted: '+sortLabel()):''}<button class="link" data-act="filclear">Clear</button></div>`;
+}
+function sortWines(ws,dflt){
+  if(FIL.sort==='score')return ws.slice().sort((a,b)=>(bestOf(b.id)??-1)-(bestOf(a.id)??-1)||a.name.localeCompare(b.name));
+  if(FIL.sort==='name')return ws.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  return dflt?ws.slice().sort(dflt):ws;
+}
+const noMatch=()=>`<p class="empty">Nothing matches ${query.trim()?`“${esc(query)}”${filCount()?' with these filters':''}`:'these filters'}.${filCount()?' <button class="link" data-act="filclear">Clear filters</button>':''}</p>`;
+function hit(w){return filt(w)&&hitQ(w)}
+function hitQ(w){
   if(!query.trim())return true;
   const f=PQ,h=hayOf(w);
   if(!f.smart)return h.includes(norm(query))||(f.rest.length>0&&f.rest.every(t=>h.includes(t)));
@@ -715,25 +766,32 @@ async function aiSearch(){
 function emptyState(h,p){return`<div class="empty"><h3>${h}</h3><p>${p}</p><button class="btn sm" data-act="snap">Snap a ${NOUN()}</button> <label for="cam2" class="link" style="display:inline-block;cursor:pointer;margin:0 10px">Choose from photos</label> <button class="link" data-act="manual">Add without a photo</button></div>`}
 
 function journal(){
-  const ts=S.tastings.filter(t=>{const w=wine(t.wineId);return w&&(hit(w)||norm(t.place+' '+t.nose+' '+t.notes).includes(norm(query)))}).sort(byDate);
+  let ts=S.tastings.filter(t=>{const w=wine(t.wineId);return w&&filt(w)&&(hitQ(w)||(query.trim()&&norm(t.place+' '+t.nose+' '+t.notes).includes(norm(query))))}).sort(byDate);
+  if(FIL.sort==='score')ts=ts.sort((a,b)=>(num(b.score)??-1)-(num(a.score)??-1)||byDate(a,b));
+  else if(FIL.sort==='name')ts=ts.sort((a,b)=>String(wine(a.wineId).name).localeCompare(String(wine(b.wineId).name))||byDate(a,b));
   if(!S.tastings.length)return emptyState('Your journal is empty','Snap a label at your next tasting, jot down what you smell and taste, and give it a score.')+'<p style="text-align:center"><button class="btn sm ghost" data-act="sheetscan">Scan a tasting sheet</button></p>';
-  if(!ts.length)return`<p class="empty">Nothing matches “${esc(query)}”.</p>`;
+  if(!ts.length)return noMatch();
   return`<div class="jhead"><h2 class="sec">Recent tastings</h2><button class="btn sm ghost" data-act="sheetscan">Scan a tasting sheet</button></div><div class="list">${ts.map(t=>{const w=wine(t.wineId);return`<button class="item" data-wine="${esc(w.id)}"><span class="pic">${pic(w,t)}</span><span><h3>${esc(w.name)}</h3><span class="sub">${esc(label(w))}</span><span class="sub">${esc([fmt(t.date),t.place].filter(Boolean).join(' · '))}</span>${split(t.nose).length?`<span class="tags">${split(t.nose).slice(0,3).map(a=>`<span class="tag">${esc(a)}</span>`).join('')}</span>`:''}</span><span class="score" style="color:${num(t.score)>=9?'var(--gold-ink)':num(t.score)>=7?'var(--wine)':'var(--teal)'}">${one(num(t.score))}<small>/10</small></span></button>`}).join('')}</div>`;
 }
 function cellar(){
   const seg=`<div class="seg"><button data-seg="now" class="${cellarSeg==='now'?'on':''}">In the cellar</button><button data-seg="past" class="${cellarSeg==='past'?'on':''}">History</button></div>`;
   if(cellarSeg==='now'){
     const groups={};S.bottles.filter(b=>b.status==='cellar').forEach(b=>(groups[b.wineId]=groups[b.wineId]||[]).push(b));
-    const ws=Object.keys(groups).map(wine).filter(w=>w&&hit(w)).sort((a,b)=>groups[b.id].length-groups[a.id].length||a.name.localeCompare(b.name));
+    const ws0=Object.keys(groups).map(wine).filter(w=>w&&hit(w));const ws=sortWines(ws0,(a,b)=>groups[b.id].length-groups[a.id].length||a.name.localeCompare(b.name));
     if(!Object.keys(groups).length)return seg+emptyState('No bottles yet','Snap a bottle you bought and choose “Bought it” to add it to your cellar.');
+    if(!ws.length)return seg+noMatch();
     return seg+`<div class="list">${ws.map(w=>{const b=groups[w.id];const spots=[...new Set(b.map(x=>x.spot).filter(Boolean))].join(', ');return`<div class="item" style="grid-template-columns:64px minmax(0,1fr) auto"><button class="pic" style="border:0;padding:0" data-wine="${esc(w.id)}" aria-label="Open ${esc(w.name)}">${pic(w)}</button><button style="border:0;background:none;padding:0;text-align:left" data-wine="${esc(w.id)}"><h3>${esc(w.name)}</h3><span class="sub">${esc(label(w))}</span><span class="sub">${b.length} bottle${b.length>1?'s':''}${spots?' · '+esc(spots):''}</span></button><button class="btn sm" data-open="${esc(w.id)}">Open one</button></div>`}).join('')}</div>`;
   }
-  const bs=S.bottles.filter(b=>{const w=wine(b.wineId);return w&&hit(w)}).sort((a,b)=>String(b.opened||b.bought).localeCompare(String(a.opened||a.bought)));
-  if(!bs.length)return seg+`<p class="empty">Bottles you buy and open show up here.</p>`;
+  let bs=S.bottles.filter(b=>{const w=wine(b.wineId);return w&&hit(w)}).sort((a,b)=>String(b.opened||b.bought).localeCompare(String(a.opened||a.bought)));
+  if(FIL.sort==='score')bs=bs.sort((a,b)=>(bestOf(b.wineId)??-1)-(bestOf(a.wineId)??-1));
+  else if(FIL.sort==='name')bs=bs.sort((a,b)=>String(wine(a.wineId).name).localeCompare(String(wine(b.wineId).name)));
+  if(!bs.length)return seg+(S.bottles.length&&(query.trim()||filCount())?noMatch():`<p class="empty">Bottles you buy and open show up here.</p>`);
   return seg+`<div class="list">${bs.map(b=>{const w=wine(b.wineId);return`<button class="item" data-wine="${esc(w.id)}"><span class="pic">${pic(w)}</span><span><h3>${esc(w.name)}</h3><span class="sub">${esc(label(w))}</span><span class="sub">${b.status==='opened'?'Opened '+esc(fmt(b.opened)):'In the cellar'} · bought ${esc(fmt(b.bought))}${num(b.price)!=null?' · $'+esc(b.price):''}</span></span><span class="tag">${b.status==='opened'?'Opened':'Cellar'}</span></button>`}).join('')}</div>`;
 }
 function wish(){
-  const ws=S.wines.filter(w=>(w.wishlist===true||w.wishlist==='TRUE'||w.wishlist==='true')&&hit(w));
+  const onW=w=>w.wishlist===true||w.wishlist==='TRUE'||w.wishlist==='true';
+  const ws=sortWines(S.wines.filter(w=>onW(w)&&hit(w)),FIL.sort?null:(a,b)=>(b.created||0)-(a.created||0));
+  if(!ws.length&&S.wines.some(onW))return noMatch();
   if(!ws.length)return`<div class="empty"><h3>Nothing on the wishlist</h3><p>When you taste something you'd like to buy, flip on “I want to buy this” and it lands here.</p></div>`;
   return`<h2 class="sec">Wines to buy</h2><div class="list">${ws.map(w=>{const s=scoresOf(w.id);return`<div class="item"><button class="pic" style="border:0;padding:0" data-wine="${esc(w.id)}" aria-label="Open ${esc(w.name)}">${pic(w)}</button><button style="border:0;background:none;padding:0;text-align:left" data-wine="${esc(w.id)}"><h3>${esc(w.name)}</h3><span class="sub">${esc(label(w))}</span><span class="sub">${s.length?'Best score '+one(Math.max(...s)):'Not scored yet'}</span></button><button class="btn sm" data-buy="${esc(w.id)}">Bought it</button></div>`}).join('')}</div>`;
 }
@@ -1010,6 +1068,10 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('button,[data-wine]');if(!el)return;
   const d=el.dataset;
   if(d.kindmode){setMode(d.kindmode);return}
+  if(d.fil){const g=d.fil,v=d.fv;if(Array.isArray(FIL[g])){const i=FIL[g].indexOf(v);i>=0?FIL[g].splice(i,1):FIL[g].push(v)}else FIL[g]=FIL[g]===v?'':v;render();return}
+  if(d.filx){const g=d.filx;if(Array.isArray(FIL[g]))FIL[g]=FIL[g].filter(x=>x!==d.fv);else FIL[g]='';render();return}
+  if(d.act==='filters'){FIL.open=!FIL.open;render();return}
+  if(d.act==='filclear'){Object.assign(FIL,{types:[],countries:[],score:'',sort:''});render();return}
   if(d.tab){tab=d.tab;render();window.scrollTo(0,0);return}
   if(d.seg){cellarSeg=d.seg;render();return}
   if(d.link){link(d.link);return}
