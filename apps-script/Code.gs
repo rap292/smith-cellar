@@ -7,7 +7,7 @@
 
 // Column order of each tab. New columns may be added to the right; don't reorder these.
 var FIELDS = {
-  wines: [['id','ID'],['name','Wine'],['producer','Producer'],['vintage','Vintage'],['type','Style'],['varietal','Grape'],['region','Region'],['country','Country'],['wishlist','Wishlist'],['photoUrl','Photo'],['created','Created'],['hash','Photo fingerprint'],['thumb','Thumbnail'],['facts','Interesting facts']],
+  wines: [['id','ID'],['name','Wine'],['producer','Producer'],['vintage','Vintage'],['type','Style'],['varietal','Grape'],['region','Region'],['country','Country'],['wishlist','Wishlist'],['photoUrl','Photo'],['created','Created'],['hash','Photo fingerprint'],['thumb','Thumbnail'],['facts','Interesting facts'],['kind','Kind'],['age','Age'],['abv','ABV / proof']],
   tastings: [['id','ID'],['wineId','Wine ID'],['wine','Wine'],['date','Date'],['place','Where'],['score','Score /10'],['nose','Aromas'],['noseNote','Nose notes'],['palate','Palate'],['palateNote','Palate notes'],['notes','Thoughts'],['photoUrl','Photo'],['created','Created'],['hash','Photo fingerprint'],['thumb','Thumbnail'],['look','Appearance']],
   bottles: [['id','ID'],['wineId','Wine ID'],['wine','Wine'],['bought','Bought'],['price','Price'],['from','From'],['spot','Cellar spot'],['status','Status'],['opened','Opened'],['tastingId','Tasting ID'],['created','Created']]
 };
@@ -138,6 +138,8 @@ function load() {
       });
       o.id = String(o.id);
       if (o.vintage !== '') o.vintage = String(o.vintage);
+      if (o.age !== undefined && o.age !== '') o.age = String(o.age);
+      if (o.abv !== undefined && o.abv !== '') o.abv = String(o.abv);
       return o;
     });
   });
@@ -164,7 +166,11 @@ function batch(ops) {
       }
       var rec = op.rec;
       if (op.photo) rec.photoUrl = savePhoto_(op.photo, op.kind + '-' + id);
-      var row = keys.map(function (k) { return cell_(rec[k]); });
+      var row = keys.map(function (k) {
+        // age and strength stay as written ("16 yr", "43%"), not turned into numbers
+        if ((k === 'age' || k === 'abv') && rec[k] !== undefined && rec[k] !== '' && String(rec[k]).charAt(0) !== "'") return "'" + rec[k];
+        return cell_(rec[k]);
+      });
       if (i >= 0) sh.getRange(i + 2, 1, 1, row.length).setValues([row]);
       else sh.appendRow(row);
       result.push({ kind: op.kind, id: id, photoUrl: rec.photoUrl || '' });
@@ -202,13 +208,33 @@ var LABEL_SCHEMA = {
   additionalProperties: false
 };
 
-function readLabel(dataUrl) {
+var SPIRIT_TYPES = ['whisky', 'bourbon', 'rum', 'gin', 'tequila', 'brandy', 'vodka', 'liqueur', 'other'];
+var SPIRIT_LABEL_PROMPT = 'This is a photo of a spirits bottle or label (whisky, bourbon, rum, gin, tequila, mezcal, brandy, cognac, vodka, liqueur or similar). Read it and return the details as JSON. ' +
+  'name: the spirit as a buyer would ask for it, including its expression (e.g. Lagavulin 16), without the distillery if it is listed separately. producer: the distillery or brand. ' +
+  'age: the age statement as written (e.g. "16 yr"), or "" if none. abv: the strength as written (e.g. "43%" or "86 proof"), or "". ' +
+  'type: one of whisky, bourbon, rum, gin, tequila, brandy, vodka, liqueur, other (use whisky for Scotch, Irish, Japanese and rye; tequila also covers mezcal; brandy covers cognac and armagnac). ' +
+  'varietal: the cask finish or style (e.g. "Sherry cask", "Single malt", "Añejo", "London dry"), or "". region and country: where it is made; fill them from well-known facts about the brand if the label implies them. ' +
+  'Do not invent a distillery. confidence: high, medium or low; low if no spirits label is visible. aromas: 8 to 10 short aroma and flavour descriptors classic for this spirit; an empty list if no label is visible.';
+var SPIRIT_LABEL_SCHEMA = {
+  type: 'object',
+  properties: {
+    name: { type: 'string' }, producer: { type: 'string' }, age: { type: 'string' }, abv: { type: 'string' },
+    type: { type: 'string', enum: SPIRIT_TYPES },
+    varietal: { type: 'string' }, region: { type: 'string' }, country: { type: 'string' },
+    confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
+    aromas: { type: 'array', items: { type: 'string' } }
+  },
+  required: ['name', 'producer', 'age', 'abv', 'type', 'varietal', 'region', 'country', 'confidence', 'aromas'],
+  additionalProperties: false
+};
+
+function readLabel(dataUrl, kind) {
   var m = String(dataUrl).match(/^data:(image\/[a-z]+);base64,(.+)$/);
   if (!m) return { error: 'bad_image' };
   return callClaude_([
     { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } },
-    { type: 'text', text: LABEL_PROMPT }
-  ], LABEL_SCHEMA, 'low');
+    { type: 'text', text: kind === 'spirit' ? SPIRIT_LABEL_PROMPT : LABEL_PROMPT }
+  ], kind === 'spirit' ? SPIRIT_LABEL_SCHEMA : LABEL_SCHEMA, 'low');
 }
 
 var SHEET_PROMPT = 'This is a photo of a wine tasting score sheet from a sit-down tasting. The wines are printed on it, and the taster has written ' +
@@ -220,6 +246,7 @@ var SHEET_PROMPT = 'This is a photo of a wine tasting score sheet from a sit-dow
   'out of 5 is doubled); "" if there is none. scoreNote: the score exactly as written with its scale, if it was not out of 10, else "". ' +
   'look: what he wrote about colour or appearance. aromas: the smells he wrote, as short words or phrases. palate: what he wrote about taste, body, ' +
   'tannin, acidity or finish, as short phrases. notes: any other handwritten comments, word for word, with spelling fixed only where it is obvious. ' +
+  'age and abv: "" for wines. ' +
   'Use only what is written for that wine; leave a field "" or [] when nothing is there. Never invent notes or scores. ' +
   'If a word is unreadable, give your best reading followed by (?).';
 
@@ -231,26 +258,32 @@ var SHEET_SCHEMA = {
       type: 'object',
       properties: {
         name: { type: 'string' }, producer: { type: 'string' }, vintage: { type: 'string' },
-        type: { type: 'string', enum: ['red', 'white', 'rose', 'sparkling', 'orange', 'dessert'] },
+        age: { type: 'string' }, abv: { type: 'string' },
+        type: { type: 'string', enum: ['red', 'white', 'rose', 'sparkling', 'orange', 'dessert'].concat(SPIRIT_TYPES) },
         varietal: { type: 'string' }, region: { type: 'string' }, country: { type: 'string' },
         score: { type: 'string' }, scoreNote: { type: 'string' }, look: { type: 'string' },
         aromas: { type: 'array', items: { type: 'string' } }, palate: { type: 'array', items: { type: 'string' } },
         notes: { type: 'string' }
       },
-      required: ['name', 'producer', 'vintage', 'type', 'varietal', 'region', 'country', 'score', 'scoreNote', 'look', 'aromas', 'palate', 'notes'],
+      required: ['name', 'producer', 'vintage', 'age', 'abv', 'type', 'varietal', 'region', 'country', 'score', 'scoreNote', 'look', 'aromas', 'palate', 'notes'],
       additionalProperties: false } }
   },
   required: ['event', 'date', 'wines'],
   additionalProperties: false
 };
 
-/** Reads a photographed tasting sheet: the printed wines plus the handwritten notes and scores. */
-function readSheet(dataUrl) {
+var SPIRIT_SHEET_NOTE = ' This sheet is from a spirits tasting (whisky, rum, gin and so on): treat each "wine" above as a spirit. ' +
+  'producer is the distillery or brand; age is the age statement (e.g. "12 yr") or ""; abv is the strength as written or ""; vintage is the distillation year if printed, else ""; ' +
+  'type is one of whisky, bourbon, rum, gin, tequila, brandy, vodka, liqueur, other; varietal is the cask or style (e.g. "Sherry cask", "Añejo"). ' +
+  'look covers colour and legs; palate covers body, heat, sweetness and finish.';
+
+/** Reads a photographed tasting sheet: the printed wines (or spirits) plus the handwritten notes and scores. */
+function readSheet(dataUrl, kind) {
   var m = String(dataUrl).match(/^data:(image\/[a-z]+);base64,(.+)$/);
   if (!m) return { error: 'bad_image' };
   return callClaude_([
     { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } },
-    { type: 'text', text: SHEET_PROMPT }
+    { type: 'text', text: kind === 'spirit' ? SHEET_PROMPT + SPIRIT_SHEET_NOTE : SHEET_PROMPT }
   ], SHEET_SCHEMA, 'low');
 }
 

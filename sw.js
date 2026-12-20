@@ -1,7 +1,7 @@
 // Keeps The Smith Cellar opening when the phone is offline.
 // The app's own files: try the network first (so updates arrive), fall back to the saved copy.
 // Fonts: use the saved copy. Saves to the Google Sheet are never cached.
-const CACHE = 'smith-cellar-v8';
+const CACHE = 'smith-cellar-v9';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/favicon-64.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

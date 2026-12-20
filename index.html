@@ -41,6 +41,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.08;margin:0}
 #top .logo{width:clamp(48px,13vw,60px);height:clamp(48px,13vw,60px);flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.3))}
 #top .logo svg{width:100%;height:100%;display:block}
 #top p{margin:6px 0 0;opacity:.82;font-size:15px}
+.kinds{display:inline-flex;margin:12px 0 2px;padding:3px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(227,178,60,.45)}
+.kinds button{border:0;background:none;color:#f6d9a0;font-weight:700;font-size:15px;padding:8px 18px;min-height:40px;border-radius:99px}
+.kinds button.on{background:#e3b23c;color:#3d0a1b}
 #sync{font-size:13px;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.12);white-space:nowrap}
 .search{margin-top:16px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:14px;padding:0 14px}
 .search input{flex:1;background:none;border:0;padding:12px 0;font-size:16px;color:var(--on);outline:none}
@@ -116,7 +119,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .f>label,.lbl{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
 .f input,.f textarea,.f select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font-size:16px}
 .f textarea{min-height:80px;resize:vertical}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
 .photo{display:grid;place-items:center;border-radius:18px;background:var(--card);border:2px dashed var(--line);min-height:150px;text-align:center;color:var(--mute);cursor:pointer;overflow:hidden;position:relative;margin-bottom:18px}
 .photo img{width:100%;max-height:300px;object-fit:cover;display:block}
 .photo svg{width:40px;height:40px;color:var(--wine)}
@@ -323,6 +326,7 @@ input[type=range]{accent-color:var(--tealbtn)}
 <header id="top"><div class="in">
   <div class="row"><span class="logo" role="button" tabindex="0" aria-label="About The Smith Cellar" data-act="about"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><clipPath id="lgt"><rect width="512" height="512" rx="112"/></clipPath></defs><g clip-path="url(#lgt)"><rect width="512" height="512" fill="#5a1027"/><path d="M512 0v512H0z" fill="#0e6b62"/></g><g transform="translate(256 262) scale(1.18) translate(-256 -212)"><path d="M262 128c10-34 40-52 78-50-6 34-34 56-78 50z" fill="#2fa597" stroke="#e3b23c" stroke-width="6"/><path d="M256 150v-46" stroke="#e3b23c" stroke-width="10" stroke-linecap="round"/><g fill="#e3b23c"><circle cx="186" cy="196" r="34"/><circle cx="256" cy="196" r="34"/><circle cx="326" cy="196" r="34"/><circle cx="221" cy="258" r="34"/><circle cx="291" cy="258" r="34"/><circle cx="256" cy="320" r="34"/></g><g fill="#5a1027" opacity=".25"><circle cx="196" cy="186" r="10"/><circle cx="266" cy="186" r="10"/><circle cx="336" cy="186" r="10"/><circle cx="231" cy="248" r="10"/><circle cx="301" cy="248" r="10"/><circle cx="266" cy="310" r="10"/></g></g></svg></span><h1 id="title">The Smith Cellar</h1><span id="sync" class="hide"></span><button data-act="manual" style="border:0;background:rgba(255,255,255,.14);color:var(--on);border-radius:99px;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px">+ Add</button></div>
   <p id="tally">Your wines, remembered.</p>
+  <div class="kinds" role="group" aria-label="Wine or spirits"><button data-kindmode="wine">Wine</button><button data-kindmode="spirit">Spirits</button></div>
   <div class="search" id="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Try “French reds” or “goes with pizza”" autocomplete="off"></div>
 </div></header>
 
@@ -331,7 +335,7 @@ input[type=range]{accent-color:var(--tealbtn)}
 <nav id="tabs"><div class="in">
   <button data-tab="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Journal</button>
   <button data-tab="cellar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21V9l9-6 9 6v12"/><circle cx="8.5" cy="14" r="2"/><circle cx="15.5" cy="14" r="2"/><circle cx="12" cy="18.5" r="2"/></svg>Cellar</button>
-  <label class="snap" for="cam" aria-label="Snap a wine"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></label>
+  <label class="snap" for="cam" aria-label="Snap a bottle"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></label>
   <button data-tab="wish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Wishlist</button>
   <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Stats</button>
 </div></nav>
@@ -361,10 +365,19 @@ const parseD=s=>{const [y,m,d]=String(s||'').slice(0,10).split('-').map(Number);
 const fmt=s=>{const d=parseD(s);return d?d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''};
 const num=v=>v===''||v==null||isNaN(+v)?null:+v;
 const split=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
-const TYPES={red:['Red','#7b1830'],white:['White','#d6bd62'],rose:['Rosé','#e8909f'],sparkling:['Sparkling','#bfae5c'],orange:['Orange','#d8822e'],dessert:['Dessert','#a8541c']};
+const TYPES={red:['Red','#7b1830'],white:['White','#d6bd62'],rose:['Rosé','#e8909f'],sparkling:['Sparkling','#bfae5c'],orange:['Orange','#d8822e'],dessert:['Dessert','#a8541c'],
+  whisky:['Whisky','#b8732e'],bourbon:['Bourbon','#a0522d'],rum:['Rum','#8b4a1c'],gin:['Gin','#5f9fb0'],tequila:['Tequila & mezcal','#bba64a'],brandy:['Brandy & cognac','#9c4f24'],vodka:['Vodka','#8fa6b6'],liqueur:['Liqueur','#7a3e6e'],other:['Other spirit','#7d6b5d']};
+const KIND_TYPES={wine:['red','white','rose','sparkling','orange','dessert'],spirit:['whisky','bourbon','rum','gin','tequila','brandy','vodka','liqueur','other']};
+const kindOf=w=>w&&w.kind==='spirit'?'spirit':'wine';
+let MODE=(()=>{try{return localStorage.getItem('smith-kind')==='spirit'?'spirit':'wine'}catch(e){return'wine'}})();
+const isSp=()=>MODE==='spirit';
+const NOUN=()=>isSp()?'spirit':'wine';
+const ageOf=w=>kindOf(w)==='spirit'?String(w.age||''):String(w.vintage||'NV');
 const AROMAS={Fruit:['Cherry','Blackcurrant','Plum','Raspberry','Strawberry','Blackberry','Lemon','Grapefruit','Green apple','Pear','Peach','Apricot','Tropical','Fig'],Floral:['Violet','Rose','Blossom','Lavender'],'Herb & green':['Mint','Eucalyptus','Bell pepper','Herbs','Tobacco','Tea'],Spice:['Black pepper','Clove','Cinnamon','Licorice','Vanilla','Anise'],Earth:['Earth','Mushroom','Forest floor','Leather','Mineral','Wet stone','Petrol'],'Oak & age':['Toast','Smoke','Cedar','Coffee','Chocolate','Butter','Honey','Nutty','Brioche']};
 const PALATE={Sweetness:['Bone dry','Dry','Off-dry','Sweet','Lusciously sweet'],Body:['Light','Medium','Full'],Acidity:['Soft acid','Fresh','Zippy'],Tannin:['Silky','Grippy','Firm'],Bubbles:['Fine bubbles','Creamy','Lively','Gentle'],Texture:['Crisp','Round','Oily','Waxy','Velvety','Chewy'],Finish:['Short finish','Long finish']};
-const palGroups=t=>{const g=['Sweetness','Body','Acidity'];if(t==='red'||t==='orange')g.push('Tannin');if(t==='sparkling')g.push('Bubbles');g.push('Texture','Finish');return g};
+const SPIRIT_AROMAS={Fruit:['Dried fruit','Raisin','Orange peel','Apple','Pear','Banana','Cherry','Citrus','Tropical'],Sweet:['Vanilla','Caramel','Toffee','Honey','Butterscotch','Brown sugar','Maple','Molasses','Chocolate'],Spice:['Cinnamon','Clove','Black pepper','Nutmeg','Ginger','Rye spice','Cardamom'],'Wood & smoke':['Oak','Charred oak','Smoke','Peat','Tobacco','Leather','Cedar','Coffee'],'Grain & nut':['Malt','Cereal','Bread','Almond','Walnut','Coconut'],Botanical:['Juniper','Coriander','Citrus peel','Agave','Herbal','Floral','Mint','Pine'],Coastal:['Sea salt','Iodine','Seaweed','Medicinal']};
+Object.assign(PALATE,{Balance:['Dry','Balanced','Sweet'],Heat:['Gentle','Warm','Hot'],Mouthfeel:['Thin','Silky','Oily','Creamy','Chewy'],Served:['Neat','With water','On ice','In a cocktail']});
+const palGroups=t=>{if(KIND_TYPES.spirit.includes(t))return['Body','Balance','Heat','Mouthfeel','Finish','Served'];const g=['Sweetness','Body','Acidity'];if(t==='red'||t==='orange')g.push('Tannin');if(t==='sparkling')g.push('Bubbles');g.push('Texture','Finish');return g};
 /* typical aromas: grape first, then appellations that imply a grape, then style */
 const PROFILES=[
  [/cabernet sauv|margaux|pauillac|saint.julien|st.julien|saint.estephe|medoc|napa cab/,'Cabernet Sauvignon',['Blackcurrant','Black cherry','Cedar','Graphite','Tobacco','Cigar box','Mint','Bell pepper','Violet','Vanilla','Dark chocolate','Licorice']],
@@ -395,7 +408,9 @@ const PROFILES=[
  [/champagne|cava|prosecco|cremant|franciacorta|sparkling/,'',null],
 ];
 const STYLE_AROMAS={red:['Cherry','Plum','Blackberry','Raspberry','Violet','Vanilla','Cedar','Black pepper','Leather','Earth','Tobacco','Chocolate'],white:['Lemon','Green apple','Pear','Peach','Grapefruit','Blossom','Honey','Wet stone','Butter','Herbs','Toast','Almond'],rose:['Strawberry','Watermelon','Raspberry','Peach','Grapefruit','Rose petal','Herbs','Wet stone','Melon','Citrus'],sparkling:['Green apple','Lemon','Brioche','Toast','Almond','Pear','Cream','Chalk','Red berries','Honey'],orange:['Apricot','Orange peel','Black tea','Honey','Nutty','Dried herbs','Bruised apple','Ginger'],dessert:['Honey','Apricot','Marmalade','Saffron','Caramel','Toasted nuts','Ginger','Raisin','Fig']};
+Object.assign(STYLE_AROMAS,{whisky:['Vanilla','Honey','Malt','Dried fruit','Oak','Caramel','Smoke','Peat','Orange peel','Cinnamon','Toffee','Walnut'],bourbon:['Vanilla','Caramel','Charred oak','Brown sugar','Cherry','Cinnamon','Rye spice','Maple','Toffee','Nutmeg','Leather','Tobacco'],rum:['Molasses','Banana','Brown sugar','Vanilla','Toffee','Tropical','Coconut','Clove','Oak','Raisin','Coffee','Orange peel'],gin:['Juniper','Coriander','Citrus peel','Floral','Black pepper','Herbal','Lemon','Cardamom','Pine','Mint'],tequila:['Agave','Citrus','Black pepper','Herbal','Smoke','Vanilla','Caramel','Mint','Cinnamon','Oak','Honey'],brandy:['Dried fruit','Raisin','Vanilla','Oak','Caramel','Walnut','Orange peel','Honey','Floral','Leather','Chocolate'],vodka:['Grain','Bread','Citrus','Black pepper','Vanilla','Herbal','Creamy'],liqueur:['Vanilla','Caramel','Orange peel','Herbal','Coffee','Chocolate','Almond','Cherry'],other:['Vanilla','Oak','Caramel','Citrus','Herbal','Spice','Smoke','Dried fruit']});
 function profileFor(w){
+  if(kindOf(w)==='spirit')return{label:(TYPES[w.type]||TYPES.other)[0].toLowerCase(),list:STYLE_AROMAS[w.type]||STYLE_AROMAS.other};
   const hay=norm([w.varietal,w.name,w.region].join(' '));
   if(w.type!=='sparkling'&&w.type!=='dessert')for(const [re,label,list] of PROFILES)if(list&&re.test(hay))return{label,list};
   return{label:(TYPES[w.type]||TYPES.red)[0].toLowerCase()+' wines',list:STYLE_AROMAS[w.type]||STYLE_AROMAS.red};
@@ -411,7 +426,7 @@ function noseHTML(){
   const t=F.t,ty=typicalAromas();const typ=new Set(ty.list.map(norm));
   const chip=x=>`<button class="chip ${t.nose.includes(x)?'on':''}" data-nose="${esc(x)}" aria-pressed="${t.nose.includes(x)}">${esc(x)}</button>`;
   return`<div class="cat">Typical of ${esc(ty.label)}</div><div class="chips">${ty.list.map(chip).join('')}</div>
-  <details class="more"><summary>More aromas</summary>${Object.entries(AROMAS).map(([c,a])=>{const r=a.filter(x=>!typ.has(norm(x)));return r.length?`<div class="cat">${c}</div><div class="chips">${r.map(chip).join('')}</div>`:''}).join('')}</details>
+  <details class="more"><summary>More aromas</summary>${Object.entries(kindOf(F.w)==='spirit'?SPIRIT_AROMAS:AROMAS).map(([c,a])=>{const r=a.filter(x=>!typ.has(norm(x)));return r.length?`<div class="cat">${c}</div><div class="chips">${r.map(chip).join('')}</div>`:''}).join('')}</details>
   <div class="addown"><input id="ownaroma" placeholder="Add your own aroma" aria-label="Add your own aroma" autocomplete="off"><button class="btn sm ghost" data-act="addaroma">Add</button></div>`;
 }
 const redrawNose=()=>{const b=$('#nosebox');if(b&&F){const m=b.querySelector('details.more');const open=m&&m.open;b.innerHTML=noseHTML();if(open)b.querySelector('details.more').open=true}};
@@ -443,7 +458,10 @@ const call=(fn,...a)=>new Promise((res,rej)=>{
     .then(r=>r.json()).then(j=>{if(j&&j.error!==undefined&&j.result===undefined){const e=new Error(j.error);e.code=j.code;rej(e)}else res(j.result)},rej);
   try{res(Local[fn](...a))}catch(e){rej(e)}});
 
-let S={wines:[],tastings:[],bottles:[]};
+let S={wines:[],tastings:[],bottles:[]},ALL=S;
+/* S is what the current Wine / Spirits mode shows; ALL holds everything */
+function view(){const ids=new Set(ALL.wines.filter(w=>kindOf(w)===MODE).map(w=>w.id));S=Object.assign({},ALL,{wines:ALL.wines.filter(w=>ids.has(w.id)),tastings:ALL.tastings.filter(t=>ids.has(t.wineId)),bottles:ALL.bottles.filter(b=>ids.has(b.wineId))})}
+function setData(d){ALL=d;view()}
 let outbox=ls.get(OUT)||[];
 /* offline saves and the offline copy of the cellar live in IndexedDB, which holds hundreds of MB
    (localStorage only holds about 5 MB, a dozen photos). Falls back to localStorage if it is missing. */
@@ -462,7 +480,7 @@ async function loadOutbox(){
   if(outbox.length)saveOutbox();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
-const applyOps=ops=>{for(const o of ops){const a=S[o.kind];const id=o.id||o.rec.id;const i=a.findIndex(x=>x.id===id);if(o.del){if(i>=0)a.splice(i,1)}else if(i>=0)a[i]=o.rec;else a.push(o.rec)}};
+const applyOps=ops=>{for(const o of ops){const a=ALL[o.kind];const id=o.id||o.rec.id;const i=a.findIndex(x=>x.id===id);if(o.del){if(i>=0)a.splice(i,1)}else if(i>=0)a[i]=o.rec;else a.push(o.rec)}view()};
 function commit(ops){
   applyOps(ops);render();
   if(!GAS){Local.batch(ops);return}
@@ -475,7 +493,7 @@ async function flush(){
   while(outbox.length){
     try{
       const res=await call('batch',outbox[0]);
-      (res||[]).forEach(r=>{if(r&&r.photoUrl){const x=S[r.kind].find(y=>y.id===r.id);if(x)x.photoUrl=r.photoUrl;
+      (res||[]).forEach(r=>{if(r&&r.photoUrl){const x=ALL[r.kind].find(y=>y.id===r.id);if(x)x.photoUrl=r.photoUrl;
         // later queued saves of the same record must not blank the photo link
         outbox.slice(1).forEach(b=>b.forEach(o=>{if(o.kind===r.kind&&o.rec&&o.rec.id===r.id&&!o.rec.photoUrl)o.rec.photoUrl=r.photoUrl}))}});
       outbox.shift();saveOutbox();
@@ -493,7 +511,7 @@ const tastingsOf=id=>S.tastings.filter(t=>t.wineId===id).sort(byDate);
 const bottlesOf=id=>S.bottles.filter(b=>b.wineId===id);
 const inCellar=id=>S.bottles.filter(b=>b.wineId===id&&b.status==='cellar');
 function byDate(a,b){return String(b.date||b.opened||b.bought).localeCompare(String(a.date||a.opened||a.bought))||(b.created||0)-(a.created||0)}
-const label=w=>w?[w.producer,w.vintage||'NV'].filter(Boolean).join(' · '):'';
+const label=w=>w?[w.producer,ageOf(w)].filter(Boolean).join(' · '):'';
 const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const scoresOf=id=>tastingsOf(id).map(t=>num(t.score)).filter(x=>x!=null);
 const one=x=>x==null?'–':(Math.round(x*10)/10).toString();
@@ -524,6 +542,8 @@ async function readPhoto(file){
 /* ---------- AI label reading ---------- */
 const LABEL_PROMPT='This is a photo of a wine bottle or wine label. Read it and return the wine details as JSON. name: the wine as a buyer would ask for it (cuvée, appellation or wine name), without the producer if the producer is listed separately. producer: the winery, château, domaine, bodega or estate. vintage: the 4-digit year, or "NV" if it is non-vintage, or "" if you cannot see it. type: one of red, white, rose, sparkling, orange, dessert; your best guess from the label, appellation and bottle. varietal: the main grape or grapes; if the label does not say but the appellation implies it (Barolo is Nebbiolo, Chablis is Chardonnay, Sancerre is Sauvignon Blanc), give that. region: the wine region or appellation area. country. Use "" for anything you cannot read or reasonably infer; do not invent a producer. confidence: high, medium or low; low if no wine label is visible. aromas: 10 to 12 short aroma and flavour descriptors (one to three words each, like Blackcurrant, Cedar, Graphite) that are classic for this specific wine, given its grape, region, style and age; an empty list if no wine label is visible.';
 const LABEL_KEYS=['name','producer','vintage','type','varietal','region','country'];
+const SPIRIT_KEYS=['name','producer','age','abv','type','varietal','region','country'];
+const SPIRIT_PROMPT='This is a photo of a spirits bottle or label (whisky, bourbon, rum, gin, tequila, mezcal, brandy, cognac, vodka, liqueur or similar). Read it and return the details as JSON. name: the spirit as a buyer would ask for it, including its expression (e.g. Lagavulin 16), without the distillery if it is listed separately. producer: the distillery or brand. age: the age statement as written (e.g. "16 yr"), or "" if none. abv: the strength as written (e.g. "43%" or "86 proof"), or "". type: one of whisky, bourbon, rum, gin, tequila, brandy, vodka, liqueur, other (use whisky for Scotch, Irish, Japanese and rye; tequila also covers mezcal; brandy covers cognac and armagnac). varietal: the cask finish or style (e.g. "Sherry cask", "Single malt", "Añejo", "London dry"), or "". region and country: where it is made; fill them from well-known facts about the brand if the label implies them. confidence: high, medium or low. aromas: up to 8 aromas typical of this spirit. Use "" for anything you cannot tell.';
 let sampler=null;
 const wait=(ms,v)=>new Promise(r=>setTimeout(()=>r(v),ms));
 async function getSampler(){
@@ -537,14 +557,15 @@ if(!GAS)getSampler();
 const aiOn=()=>GAS||!!(window.claude&&window.claude.use);
 function toBlob(dataUrl){const [h,b64]=dataUrl.split(',');const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg'})}
 function parseJSON(t){if(t&&typeof t==='object')return t;const m=String(t||'').match(/\{[\s\S]*\}/);try{return m?JSON.parse(m[0]):null}catch(e){return null}}
-async function readLabel(dataUrl){
-  if(GAS)return Promise.race([call('readLabel',dataUrl),wait(60000,{error:'It took too long. Check your connection and try again.'})]);
+async function readLabel(dataUrl,kind){
+  const sp=kind==='spirit';
+  if(GAS)return Promise.race([call('readLabel',dataUrl,sp?'spirit':'wine'),wait(60000,{error:'It took too long. Check your connection and try again.'})]);
   const s=await getSampler();
   if(!s)return{error:'Label reading isn’t switched on for this preview. Reload the page and allow it when asked.'};
   try{const lim=s.limits?await s.limits():null;if(lim&&!lim.images)return{error:'This view can’t send photos for label reading. Some phone apps don’t support it yet, so try the preview in a web browser. The real app from your Google Sheet doesn’t have this limit.'}}catch(e){}
   const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),60000);
   try{
-    const q=LABEL_PROMPT+' Reply with only a JSON object with keys name, producer, vintage, type, varietal, region, country, confidence, aromas (an array of strings).';
+    const q=sp?SPIRIT_PROMPT+' Reply with only a JSON object with keys name, producer, age, abv, type, varietal, region, country, confidence, aromas (an array of strings).':LABEL_PROMPT+' Reply with only a JSON object with keys name, producer, vintage, type, varietal, region, country, confidence, aromas (an array of strings).';
     let v;
     try{v=await s.json(q,{images:[toBlob(dataUrl)],signal:ctl.signal})}
     catch(e){if(e&&(e.code==='not_granted'||e.code==='rate_limited'||ctl.signal.aborted))throw e;const r=await s(q,{images:[toBlob(dataUrl)],signal:ctl.signal});v=parseJSON(r&&r.text)}
@@ -566,14 +587,14 @@ function scanUI(form){
 async function autoFill(form){
   if(!aiOn()||!form.photo||form.wineId||form.mode==='edit')return;
   form.ai='reading';form.aiErr='';scanUI(form);
-  let r;try{r=await readLabel(form.photo.ai||form.photo.full)}catch(e){r={error:String(e&&e.message||e)}}
+  let r;try{r=await readLabel(form.photo.ai||form.photo.full,kindOf(form.w))}catch(e){r={error:String(e&&e.message||e)}}
   if(F!==form)return;
   if(!r||r.error){form.ai='error';form.aiErr=ERR[r&&r.error]||(r&&r.error)||'No answer came back.';return scanUI(form)}
   form.ai='done';
   if(form.wineId)return scanUI(form);
   form.scan={};
-  LABEL_KEYS.forEach(k=>{let v=String(r[k]??'').trim();if(!v)return;form.scan[k]=v;
-    if(k==='type'){v=norm(v);if(!TYPES[v])return;form.w.type=v;panel.querySelectorAll('[data-type]').forEach(b=>{b.classList.toggle('on',b.dataset.type===v);b.setAttribute('aria-pressed',b.dataset.type===v)});return}
+  (kindOf(form.w)==='spirit'?SPIRIT_KEYS:LABEL_KEYS).forEach(k=>{let v=String(r[k]??'').trim();if(!v)return;form.scan[k]=v;
+    if(k==='type'){v=norm(v);if(!KIND_TYPES[kindOf(form.w)].includes(v))return;form.w.type=v;panel.querySelectorAll('[data-type]').forEach(b=>{b.classList.toggle('on',b.dataset.type===v);b.setAttribute('aria-pressed',b.dataset.type===v)});return}
     if(String(form.w[k]||'').trim())return;
     form.w[k]=v;const el=panel.querySelector(`[data-w="${k}"]`);if(el)el.value=v});
   form.scanLow=r.confidence==='low';
@@ -581,30 +602,33 @@ async function autoFill(form){
   {const pb=$('#palbox');if(pb&&F===form)pb.innerHTML=palHTML();const lb=$('#lookbox');if(lb&&F===form)lb.innerHTML=lookHTML()}redrawNose();
   if(!form.scan.name&&!form.scan.producer){form.ai='error';form.aiErr='I couldn’t find a wine label in that photo. Try a closer, straight-on shot of the front label.';return scanUI(form)}
   // a wine he has logged before? link it straight away, like a label scanner would
-  const same=S.wines.find(w=>norm(w.name)===norm(form.w.name)&&norm(w.producer)===norm(form.w.producer)&&String(w.vintage||'NV')===String(form.w.vintage||'NV'));
+  const same=S.wines.find(w=>norm(w.name)===norm(form.w.name)&&norm(w.producer)===norm(form.w.producer)&&(kindOf(form.w)==='spirit'?norm(w.age||'')===norm(form.w.age||''):String(w.vintage||'NV')===String(form.w.vintage||'NV')));
   if(same){scanUI(form);return link(same.id)}
   F.cands=[];refreshCands();scanUI(form);
 }
 
 /* ---------- views ---------- */
 let tab='journal',cellarSeg='now',query='';
+function setMode(m){if(m!==MODE){MODE=m==='spirit'?'spirit':'wine';try{localStorage.setItem('smith-kind',MODE)}catch(e){}view();query='';PQ=parseQuery('');$('#q').value='';Object.assign(AIS,{q:'',busy:false,res:null,err:''});render();window.scrollTo(0,0)}}
 const V=$('#view');
 function render(){
   document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   const nC=S.bottles.filter(b=>b.status==='cellar').length;
-  $('#tally').textContent=`${S.wines.length} wine${S.wines.length===1?'':'s'} · ${S.tastings.length} tasting${S.tastings.length===1?'':'s'} · ${nC} bottle${nC===1?'':'s'} in the cellar`;
+  document.querySelectorAll('[data-kindmode]').forEach(b=>{const on=b.dataset.kindmode===MODE;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('#q').placeholder=isSp()?'Try “Islay whisky” or “smoky and neat”':'Try “French reds” or “goes with pizza”';
+  $('#tally').textContent=`${S.wines.length} ${NOUN()}${S.wines.length===1?'':'s'} · ${S.tastings.length} tasting${S.tastings.length===1?'':'s'} · ${nC} bottle${nC===1?'':'s'} in the cellar`;
   $('#searchbox').classList.toggle('hide',tab==='stats');
   V.innerHTML=(S.local?demoNote():'')+(tab!=='stats'?searchNote():'')+({journal,cellar,wish,stats}[tab])();
 }
 function demoNote(){
   if(GAS)return'';
-  return S.sample?`<p class="note">Sample wines are shown so you can try everything. <button data-act="clear">Start fresh</button></p>`
+  return S.sample?`<p class="note">Sample ${NOUN()}s are shown so you can try everything. <button data-act="clear">Start fresh</button></p>`
     :`<p class="note">This preview saves to this browser only. <button data-act="sample">Show sample wines</button></p>`;
 }
 /* ---------- smart search ---------- */
 const DEMONYMS={french:'France',france:'France',italian:'Italy',italy:'Italy',spanish:'Spain',spain:'Spain',german:'Germany',germany:'Germany',american:'USA',usa:'USA',california:'USA',californian:'USA',oregon:'USA',washington:'USA',argentinian:'Argentina',argentine:'Argentina',argentina:'Argentina',australian:'Australia',australia:'Australia',chilean:'Chile',chile:'Chile',portuguese:'Portugal',portugal:'Portugal',kiwi:'New Zealand',zealand:'New Zealand',nz:'New Zealand','south african':'South Africa',african:'South Africa',austrian:'Austria',austria:'Austria',greek:'Greece',greece:'Greece',canadian:'Canada',canada:'Canada',hungarian:'Hungary',lebanese:'Lebanon',georgian:'Georgia',english:'England',english:'England'};
 const COUNTRY_ALIAS={usa:['usa','united states','us','america','california','oregon','washington'],'new zealand':['new zealand','nz']};
-const STYLE_WORDS={red:'red',reds:'red',white:'white',whites:'white',rose:'rose',roses:'rose',pink:'rose',sparkling:'sparkling',bubbly:'sparkling',bubbles:'sparkling',fizz:'sparkling',champagne:'sparkling',orange:'orange',dessert:'dessert',sweet:'dessert',sticky:'dessert'};
+const STYLE_WORDS={whisky:'whisky',whiskey:'whisky',whiskies:'whisky',scotch:'whisky',bourbon:'bourbon',bourbons:'bourbon',rum:'rum',rums:'rum',gin:'gin',gins:'gin',tequila:'tequila',mezcal:'tequila',brandy:'brandy',cognac:'brandy',armagnac:'brandy',vodka:'vodka',liqueur:'liqueur',red:'red',reds:'red',white:'white',whites:'white',rose:'rose',roses:'rose',pink:'rose',sparkling:'sparkling',bubbly:'sparkling',bubbles:'sparkling',fizz:'sparkling',champagne:'sparkling',orange:'orange',dessert:'dessert',sweet:'dessert',sticky:'dessert'};
 const PAIRINGS=[
  [/pizza|pepperoni|margherita/,'pizza',['sangiovese','chianti','barbera','montepulciano','zinfandel','primitivo','grenache','nero d','lambrusco','etna','nerello','merlot']],
  [/burger|bbq|barbecue|ribs|brisket|grill/,'BBQ and burgers',['zinfandel','malbec','syrah','shiraz','cabernet','tempranillo','grenache']],
@@ -642,7 +666,7 @@ function parseQuery(q){
   f.smart=!!(f.countries.length||f.styles.length||f.pair||f.top||f.cellar||f.minScore!=null);
   return f;
 }
-const hayOf=w=>norm([w.name,w.producer,w.vintage,w.varietal,w.region,w.country,(TYPES[w.type]||[''])[0],profileFor(w).label,w.facts].join(' '));
+const hayOf=w=>norm([w.name,w.producer,w.vintage,w.age,w.varietal,w.region,w.country,(TYPES[w.type]||[''])[0],profileFor(w).label,w.facts].join(' '));
 function countryOk(w,c){const wc=norm(w.country),al=COUNTRY_ALIAS[norm(c)]||[norm(c)];return al.some(a=>wc===a||wc.includes(a))}
 let PQ=parseQuery('');
 function hit(w){
@@ -678,8 +702,8 @@ const AIS={q:'',busy:false,res:null,err:''};
 async function aiSearch(){
   const q=query.trim();if(!q)return;
   Object.assign(AIS,{q,busy:true,res:null,err:''});render();
-  const lines=S.wines.map(w=>{const sc=scoresOf(w.id),ar=[...new Set(tastingsOf(w.id).flatMap(t=>split(t.nose)))].slice(0,6);return[w.id,w.name,w.producer,w.vintage||'NV',(TYPES[w.type]||TYPES.red)[0],w.varietal,[w.region,w.country].filter(Boolean).join(', '),sc.length?'avg score '+one(avg(sc)):'not scored',inCellar(w.id).length+' in cellar',w.wishlist===true||w.wishlist==='TRUE'?'on wishlist':'',ar.join(', ')].filter(Boolean).join(' | ')}).join('\n');
-  const prompt=`This is a wine lover's personal list of wines (one per line: id | name | producer | vintage | style | grape | region | score | cellar | aromas).\n${lines}\n\nThey searched their list for: "${q.slice(0,200)}"\nPick the wines from this list that best fit the search, best first, at most 8. Use real wine knowledge (food pairing, regions, styles, grapes). For each, give the id exactly as listed and one short sentence (under 20 words) saying why it fits. If nothing fits well, return an empty list.`;
+  const lines=S.wines.map(w=>{const sc=scoresOf(w.id),ar=[...new Set(tastingsOf(w.id).flatMap(t=>split(t.nose)))].slice(0,6);return[w.id,w.name,w.producer,ageOf(w),(TYPES[w.type]||TYPES.red)[0],w.varietal,[w.region,w.country].filter(Boolean).join(', '),sc.length?'avg score '+one(avg(sc)):'not scored',inCellar(w.id).length+' in cellar',w.wishlist===true||w.wishlist==='TRUE'?'on wishlist':'',ar.join(', ')].filter(Boolean).join(' | ')}).join('\n');
+  const prompt=`This is a ${NOUN()} lover's personal list of ${NOUN()}s (one per line: id | name | producer | vintage | style | grape | region | score | cellar | aromas).\n${lines}\n\nThey searched their list for: "${q.slice(0,200)}"\nPick the ${NOUN()}s from this list that best fit the search, best first, at most 8. Use real ${NOUN()} knowledge (food pairing, regions, styles, ${isSp()?'casks and production':'grapes'}). For each, give the id exactly as listed and one short sentence (under 20 words) saying why it fits. If nothing fits well, return an empty list.`;
   let r;
   try{
     if(GAS)r=await Promise.race([call('aiSearch',prompt),wait(60000,{error:'It took too long. Try again.'})]);
@@ -691,7 +715,7 @@ async function aiSearch(){
   else AIS.res=r.matches.map(m=>[wine(String(m.id)),String(m.reason||'')]).filter(x=>x[0]);
   render();
 }
-function emptyState(h,p){return`<div class="empty"><h3>${h}</h3><p>${p}</p><button class="btn sm" data-act="snap">Snap a wine</button> <label for="cam2" class="link" style="display:inline-block;cursor:pointer;margin:0 10px">Choose from photos</label> <button class="link" data-act="manual">Add without a photo</button></div>`}
+function emptyState(h,p){return`<div class="empty"><h3>${h}</h3><p>${p}</p><button class="btn sm" data-act="snap">Snap a ${NOUN()}</button> <label for="cam2" class="link" style="display:inline-block;cursor:pointer;margin:0 10px">Choose from photos</label> <button class="link" data-act="manual">Add without a photo</button></div>`}
 
 function journal(){
   const ts=S.tastings.filter(t=>{const w=wine(t.wineId);return w&&(hit(w)||norm(t.place+' '+t.nose+' '+t.notes).includes(norm(query)))}).sort(byDate);
@@ -718,7 +742,7 @@ function wish(){
 }
 function stats(){
   const sc=S.tastings.map(t=>num(t.score)).filter(x=>x!=null);
-  if(!S.wines.length)return emptyState('No stats yet','Your palate profile builds itself as you log wines.');
+  if(!S.wines.length)return emptyState('No stats yet',`Your palate profile builds itself as you log ${NOUN()}s.`);
   const nC=S.bottles.filter(b=>b.status==='cellar').length;
   const yr=String(new Date().getFullYear());
   const openedYr=S.bottles.filter(b=>b.status==='opened'&&String(b.opened).startsWith(yr)).length;
@@ -742,14 +766,14 @@ function stats(){
   const spent=S.bottles.reduce((s,b)=>s+(num(b.price)||0),0);
   const revisit=S.wines.map(w=>[w,tastingsOf(w.id).length]).sort((a,b)=>b[1]-a[1])[0];
   const bar=(l,v,m,t)=>`<div class="br"><span class="sub">${esc(l)}</span><span class="tr"><i style="width:${Math.max(3,v/m*100)}%"></i></span><em>${esc(t??v)}</em></div>`;
-  return`${top?`<div class="feature"><div class="k">Your highest-scoring wine</div><h3>${esc(top[0].name)}</h3><p>${esc(label(top[0]))} · ${one(top[1])}/10${gr[0]?` · and your favourite grape so far is ${esc(gr[0][0])}`:''}</p></div>`:''}
-  <div class="big4 tint"><div><b>${S.wines.length}</b><span>wines logged</span></div><div><b>${one(avg(sc))}</b><span>average score</span></div><div><b>${nC}</b><span>bottles in the cellar</span></div><div><b>${tastedYr+openedYr}</b><span>tastings and bottles opened in ${yr}</span></div></div>
+  return`${top?`<div class="feature"><div class="k">Your highest-scoring ${NOUN()}</div><h3>${esc(top[0].name)}</h3><p>${esc(label(top[0]))} · ${one(top[1])}/10${gr[0]?` · and your favourite ${isSp()?'style':'grape'} so far is ${esc(gr[0][0])}`:''}</p></div>`:''}
+  <div class="big4 tint"><div><b>${S.wines.length}</b><span>${NOUN()}s logged</span></div><div><b>${one(avg(sc))}</b><span>average score</span></div><div><b>${nC}</b><span>bottles in the cellar</span></div><div><b>${tastedYr+openedYr}</b><span>tastings and bottles opened in ${yr}</span></div></div>
   ${sc.length?`<h2 class="sec">How you score</h2><div class="hist">${hist.map((n,i)=>`<div><span>${n||''}</span><i style="height:${n/hm*78}%;background:${i>=9?'var(--gold)':i>=7?'var(--btn)':i>=5?'var(--tealbtn)':'color-mix(in srgb,var(--tealbtn) 50%,var(--bg))'}"></i><span>${i}</span></div>`).join('')}</div>`:''}
   ${arr.length?`<h2 class="sec">What your nose finds most</h2><div class="cloud">${arr.map(([a,n])=>`<span style="font-size:${15+n/am*21}px;color:${['var(--wine)','var(--teal)','var(--gold-ink)'][arr.findIndex(x=>x[0]===a)%3]}">${esc(a)}</span>`).join('')}</div>`:''}
   <h2 class="sec">Styles you log</h2><div class="stack">${Object.entries(ty).map(([k,n])=>`<i style="flex:${n};background:${(TYPES[k]||TYPES.red)[1]}"></i>`).join('')}</div><div class="legend">${Object.entries(ty).map(([k,n])=>`<span><i style="background:${(TYPES[k]||TYPES.red)[1]}"></i>${esc((TYPES[k]||TYPES.red)[0])} ${Math.round(n/tyT*100)}%</span>`).join('')}</div>
-  ${gr.length?`<h2 class="sec">Grapes ranked by your average</h2><div class="bars">${gr.map(([g,a,n])=>bar(g,a,10,one(a))).join('')}</div>`:''}
+  ${gr.length?`<h2 class="sec">${isSp()?'Cask & style':'Grapes'} ranked by your average</h2><div class="bars">${gr.map(([g,a,n])=>bar(g,a,10,one(a))).join('')}</div>`:''}
   ${cr.length?`<h2 class="sec">Where your wines come from</h2><div class="bars">${cr.map(([c,n])=>bar(c,n,cm)).join('')}</div>`:''}
-  ${vr.length?`<h2 class="sec">Cellar by vintage</h2><div class="bars">${vr.map(([v,n])=>bar(v,n,vm)).join('')}</div>`:''}
+  ${vr.length&&!isSp()?`<h2 class="sec">Cellar by vintage</h2><div class="bars">${vr.map(([v,n])=>bar(v,n,vm)).join('')}</div>`:''}
   <h2 class="sec">Fun facts</h2><div class="big4 tint">${revisit&&revisit[1]>1?`<div><b>${revisit[1]}×</b><span>tasted ${esc(revisit[0].name)}, your most revisited wine</span></div>`:''}<div><b>${S.bottles.length}</b><span>bottles bought in total</span></div>${spent?`<div><b>$${Math.round(spent).toLocaleString()}</b><span>spent on bottles you logged a price for</span></div>`:''}<div><b>${S.bottles.filter(b=>b.status==='opened').length}</b><span>bottles opened and enjoyed</span></div></div>
   ${GAS&&S.sheetUrl?`<p class="note" style="margin-top:24px">Everything is saved in your <a href="${esc(S.sheetUrl)}" target="_blank" rel="noopener" style="color:var(--wine);font-weight:600">Smith Cellar Google Sheet</a>.</p>`:''}
   <p class="made"><button class="link" data-act="about">${esc(DEDICATION)}</button></p>`;
@@ -777,6 +801,10 @@ function factsHTML(w){
   return`<div class="facts-box"><h3>Interesting facts</h3><ol>${parseFacts(w.facts).map(f=>`<li>${f.title?`<b>${esc(f.title)}</b>`:''}<span class="sub">${esc(f.text)}</span></li>`).join('')}</ol>${aiOn()?`<button class="link" data-act="facts" data-id="${esc(w.id)}">Get new facts</button>`:''}</div>`;
 }
 function factsPrompt(w){
+  if(kindOf(w)==='spirit'){
+    const d=[['Spirit',w.name],['Distillery',w.producer],['Age',w.age],['Strength',w.abv],['Type',(TYPES[w.type]||[''])[0]],['Cask or style',w.varietal],['Region',w.region],['Country',w.country]].filter(x=>String(x[1]||'').trim()).map(x=>x[0]+': '+x[1]).join('\n');
+    return `You are a spirits educator writing for an enthusiast who loves trivia and history. Give 5 short, genuinely interesting facts about this spirit:\n${d}\n\nCover a mix: the distillery or brand's story, the region and its traditions, how it is made (stills, grain or base, casks and ageing), and one surprising or fun tidbit. Each fact has a title of at most 6 words and a text of 1 or 2 sentences, under 45 words. Only state things you are confident are true. If you don't know this particular distillery, focus on the region and style instead and don't invent details. Plain text, no markdown.`;
+  }
   const d=[['Wine',w.name],['Producer',w.producer],['Vintage',w.vintage],['Style',(TYPES[w.type]||[''])[0]],['Grape',w.varietal],['Region',w.region],['Country',w.country]].filter(x=>String(x[1]||'').trim()).map(x=>x[0]+': '+x[1]).join('\n');
   return `You are a wine educator writing for an enthusiast who loves wine trivia and history. Give 5 short, genuinely interesting facts about this wine:\n${d}\n\nCover a mix: the producer or estate's story, the region or appellation (its rules, soils, climate or history), the grape, the vintage year's growing season in that region if you know it, and one surprising or fun tidbit. Each fact has a title of at most 6 words and a text of 1 or 2 sentences, under 45 words. Only state things you are confident are true. If you don't know this particular producer, focus on the region, grape and vintage instead and don't invent details about the producer. Plain text, no markdown.`;
 }
@@ -812,7 +840,7 @@ function showWine(id){
   const ev=[...ts.map(t=>({d:t.date,c:t.created,t})),...bs.map(b=>({d:b.bought,c:b.created,b,k:'bought'})),...bs.filter(b=>b.status==='opened').map(b=>({d:b.opened,c:(b.created||0)+1,b,k:'opened'}))].sort((a,b)=>String(b.d).localeCompare(String(a.d))||(b.c||0)-(a.c||0));
   // merge purchases made the same day
   const tl=[];ev.forEach(e=>{const p=tl[tl.length-1];if(e.k==='bought'&&p&&p.k==='bought'&&p.d===e.d){p.n++;return}tl.push(Object.assign({n:1},e))});
-  const facts=[w.vintage||'NV',(TYPES[w.type]||TYPES.red)[0],w.varietal,[w.region,w.country].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+  const facts=(kindOf(w)==='spirit'?[w.age,(TYPES[w.type]||TYPES.other)[0],w.abv,w.varietal]:[w.vintage||'NV',(TYPES[w.type]||TYPES.red)[0],w.varietal]).concat([[w.region,w.country].filter(Boolean).join(', ')]).filter(x=>String(x||'').trim()).join(' · ');
   setTimeout(()=>sharpenHero(w,ts),0);
   openSheet(bar('')+`<div class="body d"><div class="hero">${pic(w)}</div>
   <h2>${esc(w.name)}</h2><p class="facts">${esc(w.producer||'')}${w.producer?'<br>':''}${esc(facts)}</p>
@@ -828,7 +856,7 @@ function showWine(id){
 
 /* ---------- the capture form ---------- */
 let F=null;
-const blankWine=()=>({name:'',producer:'',vintage:'',type:'red',varietal:'',region:'',country:''});
+const blankWine=()=>({name:'',producer:'',vintage:'',type:isSp()?'whisky':'red',varietal:'',region:'',country:'',kind:MODE,age:'',abv:''});
 function startForm(o={}){
   F=Object.assign({mode:'taste',wineId:null,w:blankWine(),photo:null,cands:[],asked:false,wish:false,
     t:{date:today(),place:'',look:[],nose:[],noseNote:'',palate:[],palateNote:'',notes:'',score:7},
@@ -854,7 +882,7 @@ function matchHTML(){
   if(!F.wineId){
     if(F.ai==='reading')ai=`<div class="ask" role="status"><b>Reading the label…</b><p style="margin:4px 0 0;color:var(--mute)">Usually takes a few seconds. You can start your notes meanwhile.</p></div>`;
     else if(F.ai==='error')ai=`<div class="ask" role="alert"><b>Couldn’t read the label</b><p style="margin:4px 0 10px">${esc(F.aiErr)}</p><button class="btn sm" data-act="rescan">Try again</button> <button class="link" data-act="hideai">Fill it in myself</button></div>`;
-    else if(F.ai==='done'&&F.scan)ai=`<div class="result" role="status"><div class="k">${F.scanLow?'Partly read, please check':'Label scanned'}</div><h3>${esc(F.w.name||F.scan.name||'Unknown wine')}</h3><p>${esc([F.w.producer,F.w.vintage].filter(Boolean).join(' · '))}</p><p class="sub" style="white-space:normal"><span class="dot" style="background:${(TYPES[F.w.type]||TYPES.red)[1]}"></span>${esc([(TYPES[F.w.type]||TYPES.red)[0],F.w.varietal,[F.w.region,F.w.country].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</p><p class="sub" style="white-space:normal">New to your journal. Fix anything below that's off.</p></div>`;
+    else if(F.ai==='done'&&F.scan)ai=`<div class="result" role="status"><div class="k">${F.scanLow?'Partly read, please check':'Label scanned'}</div><h3>${esc(F.w.name||F.scan.name||'Unknown '+NOUN())}</h3><p>${esc([F.w.producer,kindOf(F.w)==='spirit'?F.w.age:F.w.vintage,kindOf(F.w)==='spirit'?F.w.abv:''].filter(Boolean).join(' · '))}</p><p class="sub" style="white-space:normal"><span class="dot" style="background:${(TYPES[F.w.type]||TYPES.red)[1]}"></span>${esc([(TYPES[F.w.type]||TYPES.red)[0],F.w.varietal,[F.w.region,F.w.country].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</p><p class="sub" style="white-space:normal">New to your journal. Fix anything below that's off.</p></div>`;
   }
   if(F.wineId){
     const w=wine(F.wineId);if(!w)return'';
@@ -878,12 +906,17 @@ function matchHTML(){
   return ai;
 }
 const inp=(k,l,o={})=>`<div class="f"><label for="f-${k}">${l}</label><input id="f-${k}" data-w="${k}" value="${esc(F.w[k])}" ${o.ph?`placeholder="${esc(o.ph)}"`:''} ${o.num?'inputmode="numeric"':''} autocomplete="off" ${o.list?`list="dl-${k}"`:''}>${o.list?`<datalist id="dl-${k}">${[...new Set(S.wines.map(w=>w[k]).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`:''}</div>`;
-const wsum=()=>[F.w.name,F.w.producer,F.w.vintage].filter(x=>String(x||'').trim()).join(' · ')||'Name, producer, vintage, grape, region';
+const wsum=()=>kindOf(F.w)==='spirit'?([F.w.name,F.w.producer,F.w.age,F.w.abv].filter(x=>String(x||'').trim()).join(' · ')||'Name, distillery, age, ABV, region'):([F.w.name,F.w.producer,F.w.vintage].filter(x=>String(x||'').trim()).join(' · ')||'Name, producer, vintage, grape, region');
 function wineFields(){
   const open=F.mode==='edit'||F.wineOpen||(F.ai!=='done'&&F.ai!=='reading');
+  const sp=kindOf(F.w)==='spirit';
+  const chips=`<div class="f"><span class="lbl">${sp?'Type':'Style'}</span><div class="chips">${KIND_TYPES[sp?'spirit':'wine'].map(k=>{const [l,c]=TYPES[k];return`<button class="chip ${F.w.type===k?'on':''}" data-type="${k}" aria-pressed="${F.w.type===k}"><span class="dot" style="background:${c}"></span>${l}</button>`}).join('')}</div></div>`;
+  if(sp)return`<details class="wbox" id="winebox" ${open?'open':''}><summary><span class="wt">Spirit details</span><span class="ws" id="wsum">${esc(wsum())}</span></summary><div class="wbody">${inp('name','Spirit',{ph:'e.g. Lagavulin 16'})}${inp('producer','Distillery',{ph:'Distillery or brand',list:1})}
+  <div class="two">${inp('age','Age',{ph:'e.g. 12 yr or no age'})}${inp('abv','ABV / proof',{ph:'e.g. 43% or 86 proof'})}</div>${chips}
+  ${inp('varietal','Cask or style',{ph:'e.g. Sherry cask, single malt, añejo',list:1})}
+  <div class="two">${inp('region','Region',{ph:'e.g. Islay, Kentucky',list:1})}${inp('country','Country',{list:1})}</div></div></details>`;
   return`<details class="wbox" id="winebox" ${open?'open':''}><summary><span class="wt">Wine details</span><span class="ws" id="wsum">${esc(wsum())}</span></summary><div class="wbody">${inp('name','Wine',{ph:'e.g. Barolo Bricco'})}${inp('producer','Producer',{ph:'Winery or château',list:1})}
-  <div class="two">${inp('vintage','Vintage',{ph:'Year or NV',num:1})}${inp('varietal','Grape',{ph:'e.g. Pinot Noir',list:1})}</div>
-  <div class="f"><span class="lbl">Style</span><div class="chips">${Object.entries(TYPES).map(([k,[l,c]])=>`<button class="chip ${F.w.type===k?'on':''}" data-type="${k}" aria-pressed="${F.w.type===k}"><span class="dot" style="background:${c}"></span>${l}</button>`).join('')}</div></div>
+  <div class="two">${inp('vintage','Vintage',{ph:'Year or NV',num:1})}${inp('varietal','Grape',{ph:'e.g. Pinot Noir',list:1})}</div>${chips}
   <div class="two">${inp('region','Region',{ph:'e.g. Piedmont',list:1})}${inp('country','Country',{list:1})}</div></div></details>`;
 }
 const LOOKS={
@@ -895,8 +928,10 @@ const LOOKS={
  dessert:{Colour:[['Gold','#d9ad3c'],['Amber','#c48327'],['Copper','#c27443'],['Brown','#8a5a2b'],['Tawny','#9a5a2a']]}
 };
 const LOOK_EXTRA={Intensity:['Pale','Medium','Deep'],Clarity:['Clear','Hazy']};
+const SPIRIT_LOOK={Colour:[['Clear','#eef2f4'],['Pale straw','#efe2a2'],['Gold','#d9ad3c'],['Amber','#c48327'],['Copper','#b0632e'],['Mahogany','#6e2f1a']],Clarity:['Bright','Hazy'],Legs:['Thin legs','Slow, thick legs']};
+const lookGroups=t=>KIND_TYPES.spirit.includes(t)?SPIRIT_LOOK:Object.assign({},LOOKS[t]||LOOKS.red,LOOK_EXTRA);
 function lookHTML(){
-  const t=F.t,groups=Object.assign({},LOOKS[F.w.type]||LOOKS.red,LOOK_EXTRA);
+  const t=F.t,groups=lookGroups(F.w.type);
   return Object.entries(groups).map(([g,items])=>`<div class="cat">${g}</div><div class="chips">${items.map(it=>{const [x,c]=Array.isArray(it)?it:[it,null];const on=t.look.includes(x);return`<button class="chip ${on?'on':''}" data-look="${esc(x)}" data-lgrp="${esc(g)}" aria-pressed="${on}">${c?`<span class="dot" style="background:${c}"></span>`:''}${esc(x)}</button>`}).join('')}</div>`).join('');
 }
 function tasteFields(){
@@ -943,12 +978,12 @@ function save(){
   let msg='';
   if(F.mode==='buy'){
     const n=Math.max(1,F.b.qty|0);
-    for(let i=0;i<n;i++)ops.push({kind:'bottles',rec:{id:uid('b'),wineId:w.id,wine:w.name+(w.vintage?' '+w.vintage:''),bought:F.b.date||today(),price:num(F.b.price)??'',from:F.b.from,spot:F.b.spot,status:'cellar',opened:'',tastingId:'',created:now+i},photo:i===0&&F.wineId&&F.photo?F.photo.full:null});
+    for(let i=0;i<n;i++)ops.push({kind:'bottles',rec:{id:uid('b'),wineId:w.id,wine:w.name+((kindOf(w)==='spirit'?w.age:w.vintage)?' '+(kindOf(w)==='spirit'?w.age:w.vintage):''),bought:F.b.date||today(),price:num(F.b.price)??'',from:F.b.from,spot:F.b.spot,status:'cellar',opened:'',tastingId:'',created:now+i},photo:i===0&&F.wineId&&F.photo?F.photo.full:null});
     if(w.wishlist===true||w.wishlist==='TRUE'){w=Object.assign({},w,{wishlist:false});ops.push({kind:'wines',rec:w})}
     msg=`${n} bottle${n>1?'s':''} added to your cellar.`;
   }else{
     const t=F.t,old=F.editId?S.tastings.find(x=>x.id===F.editId):null;
-    const rec=Object.assign({},old||{},{id:old?old.id:uid('t'),wineId:w.id,wine:w.name+(w.vintage?' '+w.vintage:''),date:t.date||today(),place:t.place.trim(),score:t.score,look:(t.look||[]).join(', '),nose:t.nose.join(', '),noseNote:t.noseNote.trim(),palate:t.palate.join(', '),palateNote:t.palateNote.trim(),notes:t.notes.trim(),created:old?old.created:now});
+    const rec=Object.assign({},old||{},{id:old?old.id:uid('t'),wineId:w.id,wine:w.name+((kindOf(w)==='spirit'?w.age:w.vintage)?' '+(kindOf(w)==='spirit'?w.age:w.vintage):''),date:t.date||today(),place:t.place.trim(),score:t.score,look:(t.look||[]).join(', '),nose:t.nose.join(', '),noseNote:t.noseNote.trim(),palate:t.palate.join(', '),palateNote:t.palateNote.trim(),notes:t.notes.trim(),created:old?old.created:now});
     if(F.photo){rec.thumb=F.photo.thumb;rec.hash=F.photo.hash}
     ops.push({kind:'tastings',rec,photo:F.photo?F.photo.full:null});
     if(F.wish&&!(w.wishlist===true||w.wishlist==='TRUE')){w=Object.assign({},w,{wishlist:true});ops.push({kind:'wines',rec:w})}
@@ -977,6 +1012,7 @@ function confirmBox(msg,yes,fn){openSheet(bar('Are you sure?')+`<div class="body
 document.addEventListener('click',e=>{
   const el=e.target.closest('button,[data-wine]');if(!el)return;
   const d=el.dataset;
+  if(d.kindmode){setMode(d.kindmode);return}
   if(d.tab){tab=d.tab;render();window.scrollTo(0,0);return}
   if(d.seg){cellarSeg=d.seg;render();return}
   if(d.link){link(d.link);return}
@@ -985,7 +1021,7 @@ document.addEventListener('click',e=>{
   if(d.buy){closeSheet();startForm({mode:'buy',wineId:d.buy});return}
   if(d.mode){F.mode=d.mode;drawForm();return}
   if(d.type){F.w.type=d.type;panel.querySelectorAll('[data-type]').forEach(b=>{b.classList.toggle('on',b.dataset.type===d.type);b.setAttribute('aria-pressed',b.dataset.type===d.type)});redrawNose();const pb=$('#palbox');if(pb)pb.innerHTML=palHTML();const lb=$('#lookbox');if(lb)lb.innerHTML=lookHTML();return}
-  if(d.look){const a=F.t.look,items=(Object.assign({},LOOKS[F.w.type]||LOOKS.red,LOOK_EXTRA)[d.lgrp]||[]).map(x=>Array.isArray(x)?x[0]:x);const was=a.includes(d.look);for(let j=a.length-1;j>=0;j--)if(items.includes(a[j]))a.splice(j,1);if(!was)a.push(d.look);el.parentNode.querySelectorAll('.chip').forEach(c=>{const on=a.includes(c.dataset.look);c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});return}
+  if(d.look){const a=F.t.look,items=(lookGroups(F.w.type)[d.lgrp]||[]).map(x=>Array.isArray(x)?x[0]:x);const was=a.includes(d.look);for(let j=a.length-1;j>=0;j--)if(items.includes(a[j]))a.splice(j,1);if(!was)a.push(d.look);el.parentNode.querySelectorAll('.chip').forEach(c=>{const on=a.includes(c.dataset.look);c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});return}
   if(d.nose){const a=F.t.nose,i=a.indexOf(d.nose);i>=0?a.splice(i,1):a.push(d.nose);panel.querySelectorAll('[data-nose]').forEach(c=>{if(c.dataset.nose===d.nose){c.classList.toggle('on',i<0);c.setAttribute('aria-pressed',i<0)}});return}
   if(d.pal){const a=F.t.palate,i=a.indexOf(d.pal);const grp=PALATE[d.grp];
     for(let j=a.length-1;j>=0;j--)if(grp.includes(a[j]))a.splice(j,1);
@@ -1023,8 +1059,8 @@ document.addEventListener('click',e=>{
     case'editwine':closeSheet();startForm({mode:'edit',wineId:id});break;
     case'delwine':{const w=wine(id);confirmBox(`Delete <b>${esc(w.name)}</b> with its ${tastingsOf(id).length} tastings and ${bottlesOf(id).length} bottles? This can’t be undone.`,'Delete wine',()=>{commit([...tastingsOf(id).map(t=>({kind:'tastings',id:t.id,del:1})),...bottlesOf(id).map(b=>({kind:'bottles',id:b.id,del:1})),{kind:'wines',id,del:1}]);closeSheet();toast('Wine deleted.')});break}
     case'deltasting':{const t=S.tastings.find(x=>x.id===id);commit([{kind:'tastings',id,del:1}]);closeSheet();toast('Tasting deleted.',()=>commit([{kind:'tastings',rec:t}]));break}
-    case'clear':S=Local.reset(false);render();break;
-    case'sample':S=Local.reset(true);render();break;
+    case'clear':setData(Local.reset(false));render();break;
+    case'sample':setData(Local.reset(true));render();break;
   }
 });
 document.addEventListener('input',e=>{
@@ -1059,6 +1095,12 @@ function seed(){
   const tastings=T.map(([wineId,date,place,score,nose,noseNote,palate,palateNote,notes],i)=>({id:'t'+i,wineId,wine:'',date,place,score,nose,noseNote,palate,palateNote,notes,created:i}));
   const B=[['w1',3,'2025-10-10',68,'Rack A'],['w1',1,'2025-10-10',68,'Rack A','2026-10-18'],['w3',2,'2026-03-08',72,'Rack A'],['w5',3,'2025-12-20',45,'Fridge'],['w5',1,'2025-12-20',45,'Fridge','2026-01-01'],['w6',6,'2026-04-25',28,'Rack B'],['w8',2,'2026-07-01',19,'Fridge','2026-08-30'],['w10',1,'2024-06-01',55,'Rack C'],['w12',2,'2026-02-01',39,'Rack B'],['w12',1,'2026-02-01',39,'Rack B','2026-02-14']];
   const bottles=[];let k=0;B.forEach(([wineId,n,bought,price,spot,opened])=>{for(let i=0;i<n;i++)bottles.push({id:'b'+k++,wineId,wine:'',bought,price,from:'',spot,status:opened?'opened':'cellar',opened:opened||'',tastingId:'',created:k})});
+  const SP=[['s1','Lagavulin 16','Lagavulin','16 yr','43%','whisky','Single malt','Islay','Scotland',['Peat','Smoke','Sea salt','Dried fruit','Vanilla'],'Full, Balanced, Warm, Oily, Long finish, With water',8.8,'Bonfire on the beach. A splash of water opens up the sweetness.'],
+    ['s2','Blanton’s Original Single Barrel','Buffalo Trace','','46.5%','bourbon','Single barrel','Kentucky','USA',['Caramel','Vanilla','Charred oak','Cherry','Rye spice'],'Medium, Sweet, Warm, Creamy, Long finish, Neat',8.4,'Orange peel and honey on the finish.'],
+    ['s3','Diplomático Reserva Exclusiva','Diplomático','12 yr','40%','rum','Aged rum','Lara','Venezuela',['Toffee','Brown sugar','Orange peel','Vanilla','Banana'],'Full, Sweet, Gentle, Silky, Neat',7.6,'Dessert in a glass. Sweet, but fun.']];
+  SP.forEach(([id,name,producer,age,abv,type,varietal,region,country,nose,palate,score,notes],i)=>{wines.push({id,name,producer,vintage:'',age,abv,type,varietal,region,country,kind:'spirit',wishlist:false,created:50+i});
+    tastings.push({id:'ts'+i,wineId:id,wine:'',date:['2026-11-21','2026-10-03','2026-08-15'][i],place:['Home','The Oak Room','Home'][i],score,look:['Gold','Amber','Mahogany'][i],nose:nose.join(', '),noseNote:'',palate,palateNote:'',notes,created:60+i})});
+  [['s1',1,'2026-11-01',120,'Bar cart'],['s2',2,'2026-09-20',95,'Bar cart']].forEach(([wineId,n,bought,price,spot])=>{for(let i=0;i<n;i++)bottles.push({id:'b'+k++,wineId,wine:'',bought,price,from:'',spot,status:'cellar',opened:'',tastingId:'',created:k})});
   return{wines,tastings,bottles,sample:true};
 }
 
@@ -1066,12 +1108,13 @@ function seed(){
 const SHEET_Q='This is a photo of a wine tasting score sheet from a sit-down tasting. The wines are printed on it and the taster has written notes and scores by hand. Return one entry per wine, in printed order. Reply with only a JSON object: {"event":"tasting or venue name or empty","date":"YYYY-MM-DD or empty","wines":[{"name","producer","vintage","type" (red, white, rose, sparkling, orange or dessert),"varietal","region","country","score" (handwritten score converted to 0-10 with one decimal, as text, or empty),"scoreNote" (the score as written if not out of 10),"look","aromas" (array of short words),"palate" (array of short phrases),"notes" (other handwritten comments word for word)}]}. Use only what is written for each wine; never invent notes or scores. Unreadable words: best reading followed by (?).';
 let SH=null;
 async function readTastingSheet(dataUrl){
-  if(GAS)return Promise.race([call('readSheet',dataUrl),wait(120000,{error:'It took too long. Check your connection and try again.'})]);
+  if(GAS)return Promise.race([call('readSheet',dataUrl,MODE),wait(120000,{error:'It took too long. Check your connection and try again.'})]);
   const s=await getSampler();
   if(!s)return{error:'Reading isn’t switched on for this preview. Reload the page and allow it when asked.'};
   const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),120000);
-  try{let v;try{v=await s.json(SHEET_Q,{images:[toBlob(dataUrl)],signal:ctl.signal})}
-    catch(e){if(e&&(e.code==='not_granted'||e.code==='rate_limited'||ctl.signal.aborted))throw e;const r=await s(SHEET_Q,{images:[toBlob(dataUrl)],signal:ctl.signal});v=parseJSON(r&&r.text)}
+  const Q=isSp()?SHEET_Q.replace('wine tasting score sheet','spirits tasting score sheet').replace('"vintage","type" (red, white, rose, sparkling, orange or dessert)','"age","abv","type" (whisky, bourbon, rum, gin, tequila, brandy, vodka, liqueur or other)').replace('"varietal"','"varietal" (cask or style)'):SHEET_Q;
+  try{let v;try{v=await s.json(Q,{images:[toBlob(dataUrl)],signal:ctl.signal})}
+    catch(e){if(e&&(e.code==='not_granted'||e.code==='rate_limited'||ctl.signal.aborted))throw e;const r=await s(Q,{images:[toBlob(dataUrl)],signal:ctl.signal});v=parseJSON(r&&r.text)}
     return v&&typeof v==='object'?v:{error:'Nothing came back. Try again.'}}
   catch(e){if(ctl.signal.aborted)return{error:'It took too long. Try again.'};if(e&&e.code==='not_granted')return{error:'Reading needs your permission. Tap Try again and choose Allow.'};return{error:'Something went wrong ('+String(e&&(e.message||e.code)||e).slice(0,120)+').'}}
   finally{clearTimeout(t)}
@@ -1092,29 +1135,29 @@ async function scanSheet(){
     const why=r&&r.error?(ERR[r.error]||r.error):'I couldn’t find any wines on that sheet. Try a straighter, brighter photo with the whole sheet in view.';
     openSheet(bar('Tasting sheet')+`<div class="body"><img class="shpic" src="${SH.photo}" alt=""><p>${esc(why)}</p></div><div class="foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="sheetretry">Try again</button></div>`);return}
   SH.event=String(r.event||'');SH.date=/^\d{4}-\d\d-\d\d$/.test(r.date||'')?r.date:today();
-  SH.wines=ws.map(w=>{const x={};['name','producer','vintage','varietal','region','country','look','notes','scoreNote'].forEach(k=>x[k]=String(w[k]||'').trim());
-    x.type=TYPES[w.type]?w.type:'red';const sc=num(String(w.score||'').replace(',','.'));x.score=sc==null?'':Math.round(Math.min(10,Math.max(0,sc))*10)/10;
+  SH.wines=ws.map(w=>{const x={};['name','producer','vintage','age','abv','varietal','region','country','look','notes','scoreNote'].forEach(k=>x[k]=String(w[k]||'').trim());
+    x.type=KIND_TYPES[MODE].includes(w.type)?w.type:KIND_TYPES[MODE][0];const sc=num(String(w.score||'').replace(',','.'));x.score=sc==null?'':Math.round(Math.min(10,Math.max(0,sc))*10)/10;
     x.aromas=(Array.isArray(w.aromas)?w.aromas:[]).map(String).filter(Boolean);x.palate=(Array.isArray(w.palate)?w.palate:[]).map(String).filter(Boolean);
-    const m=textMatches(x.name,x.producer).find(c=>!x.vintage||!c.vintage||String(c.vintage)===x.vintage);x.match=m?m.id:'';return x});
+    const m=textMatches(x.name,x.producer).find(c=>isSp()?(!x.age||!c.age||norm(c.age)===norm(x.age)):(!x.vintage||!c.vintage||String(c.vintage)===x.vintage));x.match=m?m.id:'';return x});
   drawSheetReview();
 }
 function drawSheetReview(){
   const n=SH.wines.length;
   const card=(w,i)=>{const m=w.match&&wine(w.match),lt=m?tastingsOf(m.id).filter(t=>num(t.score)!=null).sort(byDate)[0]:null;const f=(k,l,v,o='')=>`<div class="f"><label for="s${i}-${k}">${l}</label><input id="s${i}-${k}" data-s="${i}" data-k="${k}" value="${esc(v)}" autocomplete="off" ${o}></div>`;
-    return`<div class="sw" id="sw${i}"><div class="swh"><input type="checkbox" checked data-s="${i}" data-k="on" aria-label="Add ${esc(w.name)}"><b>${esc([w.name,w.vintage].filter(Boolean).join(' ')||'Wine '+(i+1))}</b></div>
+    return`<div class="sw" id="sw${i}"><div class="swh"><input type="checkbox" checked data-s="${i}" data-k="on" aria-label="Add ${esc(w.name)}"><b>${esc([w.name,isSp()?w.age:w.vintage].filter(Boolean).join(' ')||(isSp()?'Spirit ':'Wine ')+(i+1))}</b></div>
     ${m?`<p class="been">You’ve had this before${lt?` · last ${one(num(lt.score))}`:''}</p>`:''}
-    <details><summary>Wine details${w.producer?': '+esc(w.producer):''}</summary>
-      <div class="two">${f('name','Wine',w.name)}${f('producer','Producer',w.producer)}</div>
-      <div class="two">${f('vintage','Vintage',w.vintage,'inputmode="numeric"')}${f('varietal','Grape',w.varietal)}</div>
+    <details><summary>${isSp()?'Spirit':'Wine'} details${w.producer?': '+esc(w.producer):''}</summary>
+      <div class="two">${f('name',isSp()?'Spirit':'Wine',w.name)}${f('producer',isSp()?'Distillery':'Producer',w.producer)}</div>
+      ${isSp()?`<div class="two">${f('age','Age',w.age)}${f('abv','ABV / proof',w.abv)}</div>${f('varietal','Cask or style',w.varietal)}`:`<div class="two">${f('vintage','Vintage',w.vintage,'inputmode="numeric"')}${f('varietal','Grape',w.varietal)}</div>`}
       <div class="two">${f('region','Region',w.region)}${f('country','Country',w.country)}</div>
-      <div class="f"><label for="s${i}-type">Style</label><select id="s${i}-type" data-s="${i}" data-k="type">${Object.entries(TYPES).map(([k,[l]])=>`<option value="${k}" ${k===w.type?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="f"><label for="s${i}-type">${isSp()?'Type':'Style'}</label><select id="s${i}-type" data-s="${i}" data-k="type">${KIND_TYPES[MODE].map(k=>[k,TYPES[k]]).map(([k,[l]])=>`<option value="${k}" ${k===w.type?'selected':''}>${l}</option>`).join('')}</select></div>
       ${m?`<div class="f"><label for="s${i}-match">Add to</label><select id="s${i}-match" data-s="${i}" data-k="match"><option value="${esc(m.id)}" selected>${esc(label(m)||m.name)} (already in your journal)</option><option value="">A new wine</option></select></div>`:''}
     </details>
     ${f('score','Score /10',w.score,'inputmode="decimal" placeholder="e.g. 7.3"')}${w.scoreNote?`<p class="note" style="margin:-6px 0 12px">Written as ${esc(w.scoreNote)}</p>`:''}
     ${f('look','Look',w.look)}${f('aromas','Aromas',w.aromas.join(', '))}${f('palate','Palate',w.palate.join(', '))}
     <div class="f"><label for="s${i}-notes">Thoughts</label><textarea id="s${i}-notes" data-s="${i}" data-k="notes">${esc(w.notes)}</textarea></div></div>`};
   openSheet(bar('From your tasting sheet')+`<div class="body"><img class="shpic" src="${SH.photo}" alt="Your tasting sheet">
-    <p class="note" style="margin-top:0">Found ${n} wine${n===1?'':'s'}. Check the details and fix anything the handwriting got wrong, then save.</p>
+    <p class="note" style="margin-top:0">Found ${n} ${NOUN()}${n===1?'':'s'}. Check the details and fix anything the handwriting got wrong, then save.</p>
     <div class="two">${`<div class="f"><label for="sh-date">Date</label><input id="sh-date" type="date" value="${esc(SH.date)}"></div><div class="f"><label for="sh-place">Where</label><input id="sh-place" value="${esc(SH.event)}" placeholder="Winery or event"></div>`}</div>
     ${SH.wines.map(card).join('')}</div>
     <div class="foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="sheetsave" id="shsave">Save ${n} tasting${n===1?'':'s'}</button></div>`);
@@ -1128,9 +1171,9 @@ function saveSheet(){
     if(!val(i,'on'))return;
     const name=val(i,'name')||w0.name;if(!name)return;
     let w=w0.match&&val(i,'match')!==''?wine(val(i,'match')||w0.match):null;
-    if(!w){w=Object.assign(blankWine(),{id:uid('w'),name,producer:val(i,'producer'),vintage:val(i,'vintage'),type:val(i,'type')||'red',varietal:val(i,'varietal'),region:val(i,'region'),country:val(i,'country'),created:now+i,wishlist:false});ops.push({kind:'wines',rec:w})}
+    if(!w){w=Object.assign(blankWine(),{id:uid('w'),name,producer:val(i,'producer'),vintage:val(i,'vintage'),age:val(i,'age'),abv:val(i,'abv'),type:val(i,'type')||KIND_TYPES[MODE][0],varietal:val(i,'varietal'),region:val(i,'region'),country:val(i,'country'),created:now+i,wishlist:false});ops.push({kind:'wines',rec:w})}
     const sc=num(val(i,'score').replace(',','.'));
-    const rec={id:uid('t'),wineId:w.id,wine:w.name+(w.vintage?' '+w.vintage:''),date,place,score:sc==null?'':Math.round(Math.min(10,Math.max(0,sc))*10)/10,look:val(i,'look'),nose:split(val(i,'aromas')).join(', '),noseNote:'',palate:split(val(i,'palate')).join(', '),palateNote:'',notes:val(i,'notes'),created:now+100+i};
+    const rec={id:uid('t'),wineId:w.id,wine:w.name+(ageOf(w)&&ageOf(w)!=='NV'?' '+ageOf(w):''),date,place,score:sc==null?'':Math.round(Math.min(10,Math.max(0,sc))*10)/10,look:val(i,'look'),nose:split(val(i,'aromas')).join(', '),noseNote:'',palate:split(val(i,'palate')).join(', '),palateNote:'',notes:val(i,'notes'),created:now+100+i};
     ops.push({kind:'tastings',rec,photo:first?SH.photo:null});first=false;n++;
   });
   if(!n)return toast('Tick at least one wine to save.');
@@ -1153,7 +1196,7 @@ function lock(msg){
   const w=welcomeEl(),f=$('#unlock');w.classList.remove('splash','out');w.onclick=null;w.hidden=false;f.hidden=false;
   f.querySelector('.err').textContent=msg||'';const i=$('#pass');i.value='';setTimeout(()=>i.focus(),50);
   f.onsubmit=e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;b.textContent='Opening…';passcode=i.value.trim();
-    call('load').then(d=>{ls.set(PASS,passcode);S=d;saveCache(d);outbox.forEach(applyOps);render();flush();f.hidden=true;w.classList.add('out');setTimeout(()=>{w.hidden=true;w.classList.remove('out')},450)})
+    call('load').then(d=>{ls.set(PASS,passcode);setData(d);saveCache(d);outbox.forEach(applyOps);render();flush();f.hidden=true;w.classList.add('out');setTimeout(()=>{w.hidden=true;w.classList.remove('out')},450)})
       .catch(err=>{f.querySelector('.err').textContent=err&&err.code?err.message:'Couldn’t reach your cellar. Check your connection and try again.';passcode=''})
       .finally(()=>{b.disabled=false;b.textContent='Open my cellar'})};
 }
@@ -1170,10 +1213,10 @@ $('#top .logo').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){
 /* ---------- start ---------- */
 render();
 function start(){
-  return call('load').then(d=>{S=d;if(REMOTE)saveCache(d);if(GAS)outbox.forEach(applyOps);render();if(GAS)flush()}).catch(async err=>{
+  return call('load').then(d=>{setData(d);if(REMOTE)saveCache(d);if(GAS)outbox.forEach(applyOps);render();if(GAS)flush()}).catch(async err=>{
     if(err&&(err.code==='passcode'||err.code==='setup')){lock(err.message);return}
     const c=REMOTE&&await readCache();
-    if(c){S=c;outbox.forEach(applyOps);render();sync(outbox.length?`Offline: ${outbox.length} waiting to save`:'Offline: showing your saved copy',4000);setTimeout(flush,15000);return}
+    if(c){setData(c);outbox.forEach(applyOps);render();sync(outbox.length?`Offline: ${outbox.length} waiting to save`:'Offline: showing your saved copy',4000);setTimeout(flush,15000);return}
     sync('Couldn’t load');toast('Couldn’t load your wines: '+(err&&err.message||err))});
 }
 splash();
