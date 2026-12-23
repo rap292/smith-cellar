@@ -627,7 +627,16 @@ function render(){
   $('#q').placeholder=isSp()?'Try “Islay whisky” or “smoky and neat”':'Try “French reds” or “goes with pizza”';
   $('#tally').textContent=`${S.wines.length} ${NOUN()}${S.wines.length===1?'':'s'} · ${S.tastings.length} tasting${S.tastings.length===1?'':'s'} · ${nC} bottle${nC===1?'':'s'} in the cellar`;
   $('#searchbox').classList.toggle('hide',tab==='stats');
-  V.innerHTML=(S.local?demoNote():'')+filterUI()+(tab!=='stats'?searchNote():'')+({journal,cellar,wish,stats}[tab])();
+  V.innerHTML=installNote()+(S.local?demoNote():'')+filterUI()+(tab!=='stats'?searchNote():'')+({journal,cellar,wish,stats}[tab])();
+}
+/* Android/Chrome: offer to install to the home screen */
+let INSTALL=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e;try{if(localStorage.getItem('smith-noinstall'))return}catch(x){}render()});
+window.addEventListener('appinstalled',()=>{INSTALL=null;render()});
+function installNote(){
+  let off=false;try{off=!!localStorage.getItem('smith-noinstall')}catch(x){}
+  if(!INSTALL||off||matchMedia('(display-mode: standalone)').matches)return'';
+  return`<p class="note">Put The Smith Cellar on your home screen. <button data-act="install">Install</button> <button data-act="noinstall" style="opacity:.7">Not now</button></p>`;
 }
 function demoNote(){
   if(GAS)return'';
@@ -1070,6 +1079,8 @@ document.addEventListener('click',e=>{
   if(d.kindmode){setMode(d.kindmode);return}
   if(d.fil){const g=d.fil,v=d.fv;if(Array.isArray(FIL[g])){const i=FIL[g].indexOf(v);i>=0?FIL[g].splice(i,1):FIL[g].push(v)}else FIL[g]=FIL[g]===v?'':v;render();return}
   if(d.filx){const g=d.filx;if(Array.isArray(FIL[g]))FIL[g]=FIL[g].filter(x=>x!==d.fv);else FIL[g]='';render();return}
+  if(d.act==='install'&&INSTALL){const ev=INSTALL;INSTALL=null;ev.prompt();ev.userChoice.finally(render);return}
+  if(d.act==='noinstall'){try{localStorage.setItem('smith-noinstall','1')}catch(x){}render();return}
   if(d.act==='filters'){FIL.open=!FIL.open;render();return}
   if(d.act==='filclear'){Object.assign(FIL,{types:[],countries:[],score:'',sort:''});render();return}
   if(d.tab){tab=d.tab;render();window.scrollTo(0,0);return}
